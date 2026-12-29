@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create a LevelCash account or sign in.">
+  <meta name="theme-color" content="#101827">
+  <title>Account access — LevelCash</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--text:#f4f7fb;--muted:#aab7c9;--accent:#67e0b1}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#1b3550 0,var(--bg) 58%);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    main{width:min(480px,calc(100% - 32px));margin:0 auto;padding:36px 0 60px}.top{margin-bottom:26px}.brand{font-size:1.2rem;font-weight:800;color:var(--text);text-decoration:none}
+    .panel{background:linear-gradient(145deg,#15243a,#101a2a);border:1px solid #26384d;border-radius:20px;padding:26px}
+    h1{font-size:1.8rem;margin:0 0 8px}.muted{color:var(--muted);margin:0 0 22px}
+    .tabs{display:flex;gap:8px;margin-bottom:20px}.tabs button{flex:1;background:#0e1929;border:1px solid #30445d;color:var(--muted);padding:11px;border-radius:10px;font-weight:650;cursor:pointer}.tabs button[aria-pressed="true"]{background:#18352f;border-color:#4c9d83;color:var(--accent)}
+    label{display:block;font-size:.9rem;margin:14px 0 6px;color:#dce6f2}input{width:100%;background:#0b1524;border:1px solid #354a62;border-radius:10px;padding:13px;color:var(--text);font:inherit}input:focus{outline:2px solid var(--accent);outline-offset:1px}
+    .primary{width:100%;margin-top:20px;background:var(--accent);color:#082017;border:0;border-radius:10px;padding:13px;font:700 1rem system-ui;cursor:pointer}.primary:disabled{opacity:.6;cursor:wait}
+    .message{display:none;margin-top:16px;padding:12px;border-radius:10px;background:#102b29;color:#b9f4db;overflow-wrap:anywhere}.message.error{background:#351b25;color:#ffc4cc}.small{font-size:.85rem;color:var(--muted);margin-top:18px}.small a,a{color:var(--accent)}.back{display:inline-block;margin-top:20px;color:var(--accent);text-decoration:none}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="brand" href="./">LevelCash</a></div>
+  <section class="panel">
+    <h1 id="heading">Create your account</h1>
+    <p class="muted">Register or sign in to access the LevelCash development preview.</p>
+    <div class="tabs">
+      <button id="signupTab" type="button" aria-pressed="true">Create account</button>
+      <button id="loginTab" type="button" aria-pressed="false">Sign in</button>
+    </div>
+    <form id="authForm">
+      <div id="nameWrap">
+        <label for="fullName">Name</label>
+        <input id="fullName" name="fullName" autocomplete="name" maxlength="80" placeholder="Your name">
+      </div>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="At least 8 characters">
+      <button class="primary" id="submitButton" type="submit">Create account</button>
+    </form>
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+    <p class="small">LevelCash is in development. Creating an account does not activate partner offers or guarantee rewards or withdrawals. By continuing, you agree to our <a href="./terms.html">Terms</a> and <a href="./privacy.html">Privacy Policy</a>.</p>
+  </section>
+  <a class="back" href="./">← Back to LevelCash</a>
+</main>
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+  const supabase = createClient(
+    "https://mjtwjbcghicshqxzxsty.supabase.co",
+    "sb_publishable_y_3HiaqzPZLLUyIBMbV9bQ_KutZI1GB"
+  );
+  const form = document.getElementById("authForm");
+  const nameWrap = document.getElementById("nameWrap");
+  const heading = document.getElementById("heading");
+  const submitButton = document.getElementById("submitButton");
+  const message = document.getElementById("message");
+  const signupTab = document.getElementById("signupTab");
+  const loginTab = document.getElementById("loginTab");
+  let mode = "signup";
+
+  function showMessage(text, error = false) {
+    message.textContent = text;
+    message.classList.toggle("error", error);
+    message.style.display = "block";
+  }
+  function setMode(nextMode) {
+    mode = nextMode;
+    const signup = mode === "signup";
+    nameWrap.hidden = !signup;
+    document.getElementById("fullName").required = signup;
+    document.getElementById("password").autocomplete = signup ? "new-password" : "current-password";
+    heading.textContent = signup ? "Create your account" : "Welcome back";
+    submitButton.textContent = signup ? "Create account" : "Sign in";
+    signupTab.setAttribute("aria-pressed", String(signup));
+    loginTab.setAttribute("aria-pressed", String(!signup));
+    message.style.display = "none";
+  }
+  signupTab.addEventListener("click", () => setMode("signup"));
+  loginTab.addEventListener("click", () => setMode("login"));
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    submitButton.disabled = true;
+    message.style.display = "none";
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    try {
+      if (mode === "signup") {
+        const fullName = document.getElementById("fullName").value.trim();
+        if (!fullName) throw new Error("Please enter your name.");
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: fullName },
+            emailRedirectTo: "https://danilorb15.github.io/levelcash/"
+          }
+        });
+        if (error) throw error;
+        if (data.session) {
+          showMessage("Your account has been created and you are signed in. The LevelCash preview is still under development.");
+        } else {
+          showMessage("Registration received. Check your email and confirm your address before signing in.");
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        showMessage("You are signed in. The LevelCash preview is still under development; partner offers are not active yet.");
+      }
+    } catch (error) {
+      showMessage(error.message || "We could not complete your request. Please try again.", true);
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) {
+    setMode("login");
+    showMessage("You are already signed in to LevelCash.");
+  }
+</script>
+</body>
+</html>
