@@ -17,7 +17,7 @@
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.item{background:#0e1929;border:1px solid #26384d;border-radius:14px;padding:16px;color:#e5edf7}.item strong{display:block;margin-bottom:5px}.item span{color:var(--muted);font-size:.92rem}
     .screenshots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
     .screen{margin:0;background:#0b1524;border:1px solid #2a3c52;border-radius:16px;padding:12px;text-align:center;overflow:hidden}
-    .screen img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;object-position:top center;border-radius:9px;background:#101827}
+    .screen-link{display:block;cursor:zoom-in}.screen img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;object-position:top center;border-radius:9px;background:#101827}
     .screen figcaption{color:#e5edf7;font-weight:650;padding:10px 4px 2px}
     a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}footer{text-align:center;color:#8292a8;font-size:.85rem;padding-top:32px}
     @media(max-width:560px){main{padding-top:42px}.panel{padding:20px}.screenshots{gap:10px}.screen{padding:7px}.screen figcaption{font-size:.88rem}}
@@ -59,20 +59,24 @@
       <p>Preview the current interface across its four main areas. These screenshots show the project in development; partner offers and withdrawals are not active yet.</p>
       <div class="screenshots">
         <figure class="screen">
+          <a class="screen-link" href="./assets/inicio.jpg" target="_blank" rel="noopener" aria-label="Open full-size inicio.jpg screenshot">
           <img src="./assets/inicio.jpg" alt="LevelCash app home screen preview" loading="lazy">
-          <figcaption>Home</figcaption>
+          </a>          <figcaption>Home</figcaption>
         </figure>
         <figure class="screen">
+          <a class="screen-link" href="./assets/missoes.jpg" target="_blank" rel="noopener" aria-label="Open full-size missoes.jpg screenshot">
           <img src="./assets/missoes.jpg" alt="LevelCash app missions screen preview" loading="lazy">
-          <figcaption>Missions</figcaption>
+          </a>          <figcaption>Missions</figcaption>
         </figure>
         <figure class="screen">
+          <a class="screen-link" href="./assets/carteira.jpg" target="_blank" rel="noopener" aria-label="Open full-size carteira.jpg screenshot">
           <img src="./assets/carteira.jpg" alt="LevelCash app wallet screen preview" loading="lazy">
-          <figcaption>Wallet</figcaption>
+          </a>          <figcaption>Wallet</figcaption>
         </figure>
         <figure class="screen">
+          <a class="screen-link" href="./assets/perfil.jpg" target="_blank" rel="noopener" aria-label="Open full-size perfil.jpg screenshot">
           <img src="./assets/perfil.jpg" alt="LevelCash app profile screen preview" loading="lazy">
-          <figcaption>Profile</figcaption>
+          </a>          <figcaption>Profile</figcaption>
         </figure>
       </div>
       <p style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px">
