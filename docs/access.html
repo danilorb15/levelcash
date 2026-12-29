@@ -24,7 +24,7 @@
   <div class="top"><a class="brand" href="./">LevelCash</a></div>
   <section class="panel">
     <h1 id="heading">Create your account</h1>
-    <p class="muted">Register or sign in to access the LevelCash development preview.</p>
+    <p class="muted">Create an account or sign in to access LevelCash early access.</p>
     <div class="tabs">
       <button id="signupTab" type="button" aria-pressed="true">Create account</button>
       <button id="loginTab" type="button" aria-pressed="false">Sign in</button>
@@ -41,7 +41,7 @@
       <button class="primary" id="submitButton" type="submit">Create account</button>
     </form>
     <div id="message" class="message" role="status" aria-live="polite"></div>
-    <p class="small">LevelCash is in development. Creating an account does not activate partner offers or guarantee rewards or withdrawals. By continuing, you agree to our <a href="./terms.html">Terms</a> and <a href="./privacy.html">Privacy Policy</a>.</p>
+    <p class="small">Partner offers and withdrawals are not active yet. Creating an account does not guarantee rewards or withdrawals. By continuing, you agree to our <a href="./terms.html">Terms</a> and <a href="./privacy.html">Privacy Policy</a>.</p>
   </section>
   <a class="back" href="./">← Back to LevelCash</a>
 </main>
@@ -100,14 +100,14 @@
         });
         if (error) throw error;
         if (data.session) {
-          showMessage("Your account has been created and you are signed in. The LevelCash preview is still under development.");
+          showMessage("Your account has been created and you are signed in. Your LevelCash account is ready for early access.");
         } else {
           showMessage("Registration received. Check your email and confirm your address before signing in.");
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        showMessage("You are signed in. The LevelCash preview is still under development; partner offers are not active yet.");
+        showMessage("You are signed in successfully. Your LevelCash account is ready; partner offers and withdrawals are not active yet.");
       }
     } catch (error) {
       showMessage(error.message || "We could not complete your request. Please try again.", true);
