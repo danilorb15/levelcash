@@ -47,7 +47,7 @@
     <p class="subtle">If any detail does not match, stop and investigate. Never mark a request paid to make the dashboard look complete.</p>
   </section>
   <section class="panel">
-    <div class="toolbar"><strong>All withdrawal requests</strong><button class="refresh" id="refreshButton" type="button">Refresh</button></div>
+    <div class="toolbar"><strong>All withdrawal requests</strong><div class="actions"><button class="refresh" id="testEmailButton" type="button">Send test email</button><button class="refresh" id="refreshButton" type="button">Refresh</button></div></div>
     <div id="message" class="message" role="alert" aria-live="polite"></div>
     <div id="requestList" class="empty">Checking administrator access…</div>
     <p class="subtle">Access is verified by the database for every administrative request. This page contains no payment credentials and does not initiate PayPal transfers.</p>
@@ -63,6 +63,7 @@
   const list = document.getElementById("requestList");
   const message = document.getElementById("message");
   const refreshButton = document.getElementById("refreshButton");
+  const testEmailButton = document.getElementById("testEmailButton");
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[char]);
@@ -128,14 +129,35 @@
         p_status: status
       });
       if (error) throw error;
-      showMessage("Request #" + id + " updated: " + label(status) + ".", true);
+      const { error: emailError } = await supabase.functions.invoke("notify-withdrawal-status", {
+        body: { withdrawal_id: id, status }
+      });
       await loadRequests();
+      if (emailError) {
+        showMessage("Request #" + id + " was updated, but the email notification failed. Check the function logs.", false);
+      } else {
+        showMessage("Request #" + id + " updated and the member was notified by email.", true);
+      }
     } catch (error) {
       showMessage(error.message || "The request could not be updated.");
       button.disabled = false;
     }
   }
   refreshButton.addEventListener("click", loadRequests);
+  testEmailButton.addEventListener("click", async () => {
+    testEmailButton.disabled = true;
+    try {
+      const { error } = await supabase.functions.invoke("notify-withdrawal-status", {
+        body: { action: "test" }
+      });
+      if (error) throw error;
+      showMessage("Test email sent to the administrator account. Check its inbox.", true);
+    } catch (_error) {
+      showMessage("Test email could not be sent. Check the function logs and SMTP configuration.");
+    } finally {
+      testEmailButton.disabled = false;
+    }
+  });
   const { data: authData, error: authError } = await supabase.auth.getUser();
   if (authError || !authData.user) {
     window.location.replace("./access.html");
