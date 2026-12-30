@@ -102,6 +102,22 @@
     turnstileReady = true;
   }
 
+
+  function getDeviceSignalId() {
+    const storageKey = "levelcash_device_id_v1";
+    try {
+      let deviceId = localStorage.getItem(storageKey);
+      if (!deviceId) {
+        deviceId = crypto.randomUUID();
+        localStorage.setItem(storageKey, deviceId);
+      }
+      return deviceId;
+    } catch (_error) {
+      // Registration remains available if browser storage is blocked.
+      return "";
+    }
+  }
+
   function showMessage(text, error = false) {
     message.textContent = text;
     message.classList.toggle("error", error);
@@ -167,7 +183,10 @@
           password,
           options: {
             captchaToken,
-            data: { full_name: fullName },
+            data: {
+              full_name: fullName,
+              lc_device_id: getDeviceSignalId()
+            },
             emailRedirectTo: "https://danilorb15.github.io/levelcash/"
           }
         });
