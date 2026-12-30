@@ -47,6 +47,11 @@
     </ol>
     <p class="subtle">If any detail does not match, stop and investigate. Never mark a request paid to make the dashboard look complete.</p>
   </section>
+  <section class="panel" style="margin-bottom:18px">
+    <div class="toolbar"><h2>Signup device risk signals</h2><button class="refresh" id="refreshSignupSignalsButton" type="button">Refresh signals</button></div>
+    <p class="subtle">This list shows repeated browser/device identifiers reported during signup. The identifier is hashed before storage. A match is only a risk signal: family members may share a device, and identifiers can be reset or changed. Review the context before taking action.</p>
+    <div id="signupSignalList" class="empty">Loading signup risk signals…</div>
+  </section>
   <section class="panel">
     <div class="toolbar"><strong>All withdrawal requests</strong><div class="actions"><button class="refresh" id="testEmailButton" type="button">Send test email</button><button class="refresh" id="testStatusesButton" type="button">Test 3 status emails</button><button class="refresh" id="refreshButton" type="button">Refresh</button></div></div>
     <div id="message" class="message" role="alert" aria-live="polite"></div>
@@ -66,6 +71,8 @@
   const refreshButton = document.getElementById("refreshButton");
   const testEmailButton = document.getElementById("testEmailButton");
   const testStatusesButton = document.getElementById("testStatusesButton");
+  const signupSignalList = document.getElementById("signupSignalList");
+  const refreshSignupSignalsButton = document.getElementById("refreshSignupSignalsButton");
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[char]);
@@ -80,6 +87,62 @@
     message.textContent = text;
     message.className = ok ? "message ok" : "message";
     message.style.display = "block";
+  }
+  function renderSignupSignals(rows) {
+    if (!rows.length) {
+      signupSignalList.innerHTML = '<p class="empty">No signup device signals have been recorded yet. The signup hook must be enabled before new registrations can appear here.</p>';
+      return;
+    }
+    signupSignalList.innerHTML = rows.map((item) => {
+      const prior = Number(item.prior_accounts_on_device || 0);
+      const total = Number(item.accounts_seen_on_device || 1);
+      const status = String(item.review_status || "unreviewed");
+      const controls = status === "unreviewed"
+        ? '<div class="actions"><button class="action approve" data-signal-id="' + Number(item.signal_id) + '" data-review="cleared">Mark reviewed</button><button class="action reject" data-signal-id="' + Number(item.signal_id) + '" data-review="watch">Keep under review</button></div>'
+        : '<span class="pill">' + escapeHtml(label(status)) + '</span>';
+      return '<div style="padding:14px 0;border-bottom:1px solid var(--line)"><strong>' + escapeHtml(item.candidate_email || item.candidate_user_id || "Unknown account") + '</strong><p class="subtle">Created: ' + escapeHtml(date(item.created_at)) + ' · Previous accounts on this device: ' + prior + ' · Total accounts seen: ' + total + ' · Device hash: ' + escapeHtml(item.device_hash_preview || "—") + '</p><p class="subtle">Review status: ' + escapeHtml(label(status)) + (item.reviewed_at ? ' · Reviewed: ' + escapeHtml(date(item.reviewed_at)) : '') + '</p>' + (item.review_note ? '<p class="subtle">Note: ' + escapeHtml(item.review_note) + '</p>' : '') + controls + '</div>';
+    }).join("");
+    signupSignalList.querySelectorAll("button[data-signal-id]").forEach((button) => {
+      button.addEventListener("click", () => reviewSignupSignal(button));
+    });
+  }
+  async function loadSignupSignals() {
+    refreshSignupSignalsButton.disabled = true;
+    signupSignalList.textContent = "Loading signup risk signals…";
+    try {
+      const { data, error } = await supabase.rpc("admin_list_signup_device_signals");
+      if (error) throw error;
+      renderSignupSignals(data || []);
+    } catch (error) {
+      signupSignalList.textContent = error.message || "Unable to load signup risk signals.";
+    } finally {
+      refreshSignupSignalsButton.disabled = false;
+    }
+  }
+  async function reviewSignupSignal(button) {
+    const signalId = Number(button.dataset.signalId);
+    const reviewStatus = button.dataset.review;
+    if (!Number.isSafeInteger(signalId) || !["cleared","watch"].includes(reviewStatus)) return;
+    const note = window.prompt("Add an internal review note (at least 10 characters). A shared device is not proof of duplicate accounts.");
+    if (note === null) return;
+    if (note.trim().length < 10) {
+      showMessage("Review not saved: enter at least 10 characters in the note.");
+      return;
+    }
+    button.disabled = true;
+    try {
+      const { error } = await supabase.rpc("admin_review_signup_device", {
+        p_signal_id: signalId,
+        p_review_status: reviewStatus,
+        p_review_note: note.trim()
+      });
+      if (error) throw error;
+      await loadSignupSignals();
+      showMessage("Signup signal review saved. This does not automatically block or suspend the account.", true);
+    } catch (error) {
+      showMessage(error.message || "The signup signal review could not be saved.");
+      button.disabled = false;
+    }
   }
   function renderRows(rows) {
     if (!rows.length) {
@@ -161,6 +224,7 @@
     }
   }
   refreshButton.addEventListener("click", loadRequests);
+  refreshSignupSignalsButton.addEventListener("click", loadSignupSignals);
   testStatusesButton.addEventListener("click", async () => {
     if (!window.confirm("Send three clearly labelled simulation emails (approved, rejected and paid) to the administrator account? No withdrawal, payment or balance will be changed.")) return;
     testStatusesButton.disabled = true;
@@ -197,7 +261,7 @@
   if (authError || !authData.user) {
     window.location.replace("./access.html");
   } else {
-    await loadRequests();
+    await Promise.all([loadRequests(), loadSignupSignals()]);
   }
   document.getElementById("logoutButton").addEventListener("click", async () => {
     const button = document.getElementById("logoutButton");
