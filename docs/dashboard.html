@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your LevelCash early-access account dashboard.">
+  <meta name="theme-color" content="#101827">
+  <title>My LevelCash — Dashboard</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--text:#f4f7fb;--muted:#aab7c9;--accent:#67e0b1}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#1b3550 0,var(--bg) 58%);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    main{width:min(980px,calc(100% - 32px));margin:0 auto;padding:28px 0 54px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:28px}.brand{font-size:1.25rem;font-weight:850;color:var(--text);text-decoration:none;letter-spacing:-.03em}
+    .logout{border:1px solid #46627d;background:#111e30;color:var(--text);padding:9px 14px;border-radius:10px;font:inherit;cursor:pointer}
+    .welcome{margin-bottom:22px}.eyebrow{color:var(--accent);font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.welcome h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.15;margin:6px 0}.muted{color:var(--muted)}
+    .notice{border:1px solid #806a3e;background:#2a2518;color:#f4dfaa;border-radius:14px;padding:14px 16px;margin:18px 0 24px}
+    nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:20px 0}
+    nav button{background:#101c2d;border:1px solid #30445d;color:var(--muted);padding:12px 8px;border-radius:11px;font:650 .95rem system-ui;cursor:pointer}
+    nav button[aria-selected="true"]{background:#18352f;border-color:#4c9d83;color:var(--accent)}
+    .panel{background:linear-gradient(145deg,#15243a,#101a2a);border:1px solid #26384d;border-radius:18px;padding:clamp(20px,4vw,30px);min-height:260px}
+    h2{margin:0 0 8px;font-size:1.35rem}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}
+    .card{background:#0d1929;border:1px solid #293d54;border-radius:14px;padding:16px}.card strong{display:block;margin-bottom:5px}.card p{margin:0;color:var(--muted);font-size:.92rem}
+    .value{font-size:1.35rem;font-weight:750;color:#e8f4f0}.pill{display:inline-block;border:1px solid #52647a;color:#c6d2df;border-radius:999px;padding:3px 9px;font-size:.78rem}
+    .message{display:none;margin-top:14px;padding:12px;border-radius:10px;background:#351b25;color:#ffc4cc}.profile-row{padding:12px 0;border-bottom:1px solid #293d54}.profile-row:last-child{border:0}
+    footer{text-align:center;color:#8292a8;font-size:.85rem;padding-top:24px}a{color:var(--accent)}
+    @media(max-width:520px){main{padding-top:18px}nav{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:flex-start}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="./">LevelCash</a>
+    <button class="logout" id="logoutButton" type="button">Sign out</button>
+  </header>
+  <section class="welcome">
+    <div class="eyebrow">Member area · Early access</div>
+    <h1 id="welcomeTitle">Welcome to LevelCash</h1>
+    <p class="muted">Your account is connected. Explore the areas being prepared for launch.</p>
+  </section>
+  <div class="notice"><strong>Development preview:</strong> partner campaigns, real reward credits and withdrawals are not active yet. Any sample screens or balances shown elsewhere are demonstrations, not payable funds.</div>
+  <nav aria-label="Account sections">
+    <button type="button" data-tab="home" aria-selected="true">Home</button>
+    <button type="button" data-tab="missions" aria-selected="false">Missions</button>
+    <button type="button" data-tab="wallet" aria-selected="false">Wallet</button>
+    <button type="button" data-tab="profile" aria-selected="false">Profile</button>
+  </nav>
+  <section class="panel" id="tabContent" aria-live="polite">
+    <h2>Welcome</h2>
+    <p class="muted">Your LevelCash account is ready for early access.</p>
+    <div class="cards">
+      <div class="card"><strong>Partner activities</strong><p>Being prepared while provider reviews and integrations are completed.</p></div>
+      <div class="card"><strong>Rewards wallet</strong><p>Wallet display and reward history will be enabled after the reward system is launched.</p></div>
+      <div class="card"><strong>Withdrawals</strong><p>Payment methods and requirements will be shown before withdrawals become available.</p></div>
+    </div>
+  </section>
+  <div id="errorMessage" class="message" role="alert"></div>
+  <footer>© 2026 LevelCash · <a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./rewards.html">Rewards policy</a></footer>
+</main>
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+  const supabase = createClient(
+    "https://mjtwjbcghicshqxzxsty.supabase.co",
+    "sb_publishable_y_3HiaqzPZLLUyIBMbV9bQ_KutZI1GB"
+  );
+  const content = document.getElementById("tabContent");
+  const errorMessage = document.getElementById("errorMessage");
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+
+  const sections = {
+    home: () => `
+      <h2>Account overview</h2>
+      <p class="muted">Your account is connected to the LevelCash early-access preview.</p>
+      <div class="cards">
+        <div class="card"><strong>Partner activities</strong><p>Games, surveys and missions will appear here after partner integrations are approved and activated.</p></div>
+        <div class="card"><strong>Rewards wallet</strong><p>Confirmed rewards and activity history will be available after launch.</p></div>
+        <div class="card"><strong>Withdrawals</strong><p>Withdrawal options, minimums and conditions are still being finalized.</p></div>
+      </div>`,
+    missions: () => `
+      <h2>Missions</h2><p class="muted">Partner offers are not active yet.</p>
+      <div class="card"><span class="pill">Coming after partner approval</span><p style="margin-top:12px">Eligible games, surveys and partner missions will be listed here when the integrations are approved, tested and enabled. No activity or reward is currently available.</p></div>`,
+    wallet: () => `
+      <h2>Wallet</h2><p class="muted">Your real reward balance will appear here when earning is activated.</p>
+      <div class="cards">
+        <div class="card"><strong>Available balance</strong><div class="value">Not available yet</div><p>No payable funds are being displayed in this preview.</p></div>
+        <div class="card"><strong>Pending rewards</strong><div class="value">Not available yet</div><p>Partner tracking and validation are not active.</p></div>
+        <div class="card"><strong>Activity history</strong><p>Reward and withdrawal records will appear here after launch.</p></div>
+      </div>`,
+    profile: (user) => `
+      <h2>Profile</h2><p class="muted">Your signed-in account details.</p>
+      <div class="profile-row"><span class="muted">Name</span><br><strong>${escapeHtml(user.user_metadata?.full_name || "LevelCash member")}</strong></div>
+      <div class="profile-row"><span class="muted">Email</span><br><strong>${escapeHtml(user.email || "Not available")}</strong></div>
+      <div class="profile-row"><span class="muted">Account status</span><br><span class="pill">Early access</span></div>`
+  };
+
+  let currentUser = null;
+  function showTab(tab) {
+    const render = sections[tab] || sections.home;
+    content.innerHTML = render(currentUser);
+    document.querySelectorAll("[data-tab]").forEach((button) => {
+      button.setAttribute("aria-selected", String(button.dataset.tab === tab));
+    });
+  }
+  document.querySelectorAll("[data-tab]").forEach((button) => {
+    button.addEventListener("click", () => showTab(button.dataset.tab));
+  });
+
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) {
+    window.location.replace("./access.html");
+  } else {
+    currentUser = data.user;
+    const displayName = currentUser.user_metadata?.full_name || currentUser.email?.split("@")[0] || "there";
+    document.getElementById("welcomeTitle").textContent = `Welcome, ${displayName}`;
+    showTab("home");
+  }
+
+  document.getElementById("logoutButton").addEventListener("click", async () => {
+    const button = document.getElementById("logoutButton");
+    button.disabled = true;
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) {
+      errorMessage.textContent = "We could not sign you out. Please try again.";
+      errorMessage.style.display = "block";
+      button.disabled = false;
+      return;
+    }
+    window.location.replace("./access.html");
+  });
+
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") window.location.replace("./access.html");
+  });
+</script>
+</body>
+</html>
