@@ -20,7 +20,7 @@
     .pill{display:inline-block;border:1px solid #52647a;color:#c6d2df;border-radius:999px;padding:3px 9px;font-size:.78rem}
     .actions{display:flex;gap:7px;flex-wrap:wrap}.action{border:1px solid #46627d;background:#14243a;color:var(--text);padding:7px 10px;border-radius:8px;font-size:.85rem}.approve{border-color:#4c9d83;color:var(--accent)}.reject{border-color:#9b5963;color:#ffc4cc}.paid{border-color:#4c9d83;background:#18352f;color:var(--accent)}
     button:disabled{opacity:.5;cursor:wait}.message{display:none;margin:14px 0;padding:12px;border-radius:10px;background:#351b25;color:#ffc4cc}.message.ok{background:#102b29;color:#b9f4db}.empty{padding:22px 0;color:var(--muted)}
-    .subtle{font-size:.85rem;color:var(--muted)}footer{text-align:center;color:#8292a8;font-size:.85rem;padding-top:24px}a{color:var(--accent)}
+    .subtle{font-size:.85rem;color:var(--muted)}.risk-flag{display:inline-block;border:1px solid #9b7540;background:#302719;color:#f4d49a;border-radius:8px;padding:5px 8px;font-size:.8rem;font-weight:700}.risk-clear{color:#9eb2c8;font-size:.82rem}footer{text-align:center;color:#8292a8;font-size:.85rem;padding-top:24px}a{color:var(--accent)}
     @media(max-width:560px){main{padding-top:18px}header{align-items:flex-start}}
   </style>
 </head>
@@ -36,8 +36,9 @@
   <section class="panel" style="margin-bottom:18px">
     <h2>Manual payout procedure</h2>
     <ol>
-      <li><strong>Review the request:</strong> confirm the member account, requested amount, PayPal email and current status.</li>
+      <li><strong>Review the request:</strong> confirm the member account, requested amount, PayPal email and current status. Check the risk review column for a payout destination also used by another account.</li>
       <li><strong>Check eligibility:</strong> confirm the related partner reward is validated and the funds are actually available to LevelCash. Do not pay pending, reversed, disputed or unconfirmed partner activity.</li>
+      <li><strong>Check duplicate payout destinations:</strong> if the same PayPal destination appears on another account, pause and investigate. This is a warning, not proof of fraud; do not automatically reject legitimate family or shared-payment situations.</li>
       <li><strong>Approve or reject:</strong> approval only reserves the request for payment; it does not transfer money. Reject only when there is a documented reason.</li>
       <li><strong>Pay separately:</strong> sign in to PayPal independently and send the exact approved amount to the verified payout email. Check the recipient and currency before confirming.</li>
       <li><strong>Confirm receipt:</strong> wait for PayPal's completed transaction confirmation. Do not rely on a screenshot or a pending transfer.</li>
@@ -85,7 +86,7 @@
       list.innerHTML = '<p class="empty">There are no withdrawal requests yet.</p>';
       return;
     }
-    list.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Request</th><th>Member</th><th>Amount</th><th>PayPal email</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>' +
+    list.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Request</th><th>Member</th><th>Amount</th><th>PayPal email</th><th>Risk review</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>' +
       rows.map((item) => {
         let actions = '<span class="subtle">No action available</span>';
         if (item.status === "pending") {
@@ -93,7 +94,7 @@
         } else if (item.status === "approved") {
           actions = '<div class="actions"><button class="action paid" data-id="' + Number(item.id) + '" data-status="paid">Mark paid</button></div><span class="subtle">Only after confirmed PayPal payment.</span>';
         }
-        return '<tr><td>#' + Number(item.id) + '</td><td>' + escapeHtml(item.customer_name || "Member") + '</td><td>' + escapeHtml(money(item.amount_usd)) + '</td><td>' + escapeHtml(item.payout_email) + '</td><td><span class="pill">' + escapeHtml(label(item.status)) + '</span></td><td>' + escapeHtml(date(item.created_at)) + '</td><td>' + actions + '</td></tr>';
+        return '<tr><td>#' + Number(item.id) + '</td><td>' + escapeHtml(item.customer_name || "Member") + '</td><td>' + escapeHtml(money(item.amount_usd)) + '</td><td>' + escapeHtml(item.payout_email) + '</td><td>' + (Number(item.other_accounts_same_payout || 0) > 0 ? '<span class="risk-flag">Review: same payout on ' + Number(item.other_accounts_same_payout) + ' other account(s)</span>' : '<span class="risk-clear">No matching payout found</span>') + '</td><td><span class="pill">' + escapeHtml(label(item.status)) + '</span></td><td>' + escapeHtml(date(item.created_at)) + '</td><td>' + actions + '</td></tr>';
       }).join("") + '</tbody></table></div>';
     list.querySelectorAll("button[data-status]").forEach((button) => {
       button.addEventListener("click", () => updateStatus(button));
