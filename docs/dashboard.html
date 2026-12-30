@@ -3,25 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Your LevelCash early-access account dashboard.">
+  <meta name="description" content="Your LevelCash account dashboard.">
   <meta name="theme-color" content="#101827">
   <title>My LevelCash — Dashboard</title>
   <style>
-    :root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--text:#f4f7fb;--muted:#aab7c9;--accent:#67e0b1}
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--text:#f4f7fb;--muted:#aab7c9;--accent:#67e0b1;--line:#293d54}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#1b3550 0,var(--bg) 58%);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
     main{width:min(980px,calc(100% - 32px));margin:0 auto;padding:28px 0 54px}
     header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:28px}.brand{font-size:1.25rem;font-weight:850;color:var(--text);text-decoration:none;letter-spacing:-.03em}
-    .logout{border:1px solid #46627d;background:#111e30;color:var(--text);padding:9px 14px;border-radius:10px;font:inherit;cursor:pointer}
+    button{font:inherit;cursor:pointer}.logout{border:1px solid #46627d;background:#111e30;color:var(--text);padding:9px 14px;border-radius:10px}
     .welcome{margin-bottom:22px}.eyebrow{color:var(--accent);font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.welcome h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.15;margin:6px 0}.muted{color:var(--muted)}
     .notice{border:1px solid #806a3e;background:#2a2518;color:#f4dfaa;border-radius:14px;padding:14px 16px;margin:18px 0 24px}
     nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:20px 0}
-    nav button{background:#101c2d;border:1px solid #30445d;color:var(--muted);padding:12px 8px;border-radius:11px;font:650 .95rem system-ui;cursor:pointer}
+    nav button{background:#101c2d;border:1px solid #30445d;color:var(--muted);padding:12px 8px;border-radius:11px;font-weight:650}
     nav button[aria-selected="true"]{background:#18352f;border-color:#4c9d83;color:var(--accent)}
     .panel{background:linear-gradient(145deg,#15243a,#101a2a);border:1px solid #26384d;border-radius:18px;padding:clamp(20px,4vw,30px);min-height:260px}
     h2{margin:0 0 8px;font-size:1.35rem}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}
-    .card{background:#0d1929;border:1px solid #293d54;border-radius:14px;padding:16px}.card strong{display:block;margin-bottom:5px}.card p{margin:0;color:var(--muted);font-size:.92rem}
-    .value{font-size:1.35rem;font-weight:750;color:#e8f4f0}.pill{display:inline-block;border:1px solid #52647a;color:#c6d2df;border-radius:999px;padding:3px 9px;font-size:.78rem}
-    .message{display:none;margin-top:14px;padding:12px;border-radius:10px;background:#351b25;color:#ffc4cc}.profile-row{padding:12px 0;border-bottom:1px solid #293d54}.profile-row:last-child{border:0}
+    .card{background:#0d1929;border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.card strong{display:block;margin-bottom:5px}.card p{margin:0;color:var(--muted);font-size:.92rem}
+    .value{font-size:1.35rem;font-weight:750;color:#e8f4f0;overflow-wrap:anywhere}.pill{display:inline-block;border:1px solid #52647a;color:#c6d2df;border-radius:999px;padding:3px 9px;font-size:.78rem}
+    .message{display:none;margin-top:14px;padding:12px;border-radius:10px;background:#351b25;color:#ffc4cc}.profile-row{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.profile-row:last-child{border:0}
+    .table-wrap{overflow-x:auto;margin-top:14px}table{width:100%;border-collapse:collapse;min-width:520px;font-size:.92rem}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650}td.amount{white-space:nowrap;font-weight:700}.empty{padding:18px 0;color:var(--muted)}
+    .positive{color:var(--accent)}.negative{color:#ffb4bd}.subtle{font-size:.85rem;color:var(--muted)}
     footer{text-align:center;color:#8292a8;font-size:.85rem;padding-top:24px}a{color:var(--accent)}
     @media(max-width:520px){main{padding-top:18px}nav{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:flex-start}}
   </style>
@@ -35,9 +37,9 @@
   <section class="welcome">
     <div class="eyebrow">Member area · Early access</div>
     <h1 id="welcomeTitle">Welcome to LevelCash</h1>
-    <p class="muted">Your account is connected. Explore the areas being prepared for launch.</p>
+    <p class="muted">Your personal account overview.</p>
   </section>
-  <div class="notice"><strong>Development preview:</strong> partner campaigns, real reward credits and withdrawals are not active yet. Any sample screens or balances shown elsewhere are demonstrations, not payable funds.</div>
+  <div class="notice"><strong>Development preview:</strong> partner campaigns and earning activities are not active yet. Withdrawal requests are not available in this preview. Only records already present in your account are displayed; no sample funds or transactions are added.</div>
   <nav aria-label="Account sections">
     <button type="button" data-tab="home" aria-selected="true">Home</button>
     <button type="button" data-tab="missions" aria-selected="false">Missions</button>
@@ -45,13 +47,8 @@
     <button type="button" data-tab="profile" aria-selected="false">Profile</button>
   </nav>
   <section class="panel" id="tabContent" aria-live="polite">
-    <h2>Welcome</h2>
-    <p class="muted">Your LevelCash account is ready for early access.</p>
-    <div class="cards">
-      <div class="card"><strong>Partner activities</strong><p>Being prepared while provider reviews and integrations are completed.</p></div>
-      <div class="card"><strong>Rewards wallet</strong><p>Wallet display and reward history will be enabled after the reward system is launched.</p></div>
-      <div class="card"><strong>Withdrawals</strong><p>Payment methods and requirements will be shown before withdrawals become available.</p></div>
-    </div>
+    <h2>Loading your account…</h2>
+    <p class="muted">Please wait while we retrieve your account information.</p>
   </section>
   <div id="errorMessage" class="message" role="alert"></div>
   <footer>© 2026 LevelCash · <a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a> · <a href="./rewards.html">Rewards policy</a></footer>
@@ -67,37 +64,91 @@
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[char]);
+  const money = (value, currency = "USD") => {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return "Not available";
+    return new Intl.NumberFormat("en-US", { style:"currency", currency }).format(number);
+  };
+  const date = (value) => {
+    if (!value) return "—";
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? "—" : new Intl.DateTimeFormat("en-US", { dateStyle:"medium", timeStyle:"short" }).format(parsed);
+  };
+  const statusLabel = (value) => String(value || "unknown").replace(/[_-]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+  let currentUser = null;
+  let account = { profile:null, wallet:null, transactions:[], withdrawals:[], errors:{} };
+
+  async function loadAccount(userId) {
+    const [profileResult, walletResult, transactionResult, withdrawalResult] = await Promise.all([
+      supabase.from("profiles").select("name,created_at").eq("id", userId).maybeSingle(),
+      supabase.from("wallets").select("balance_usd,reserved_usd").eq("user_id", userId).maybeSingle(),
+      supabase.from("transactions").select("id,description,amount,type,created_at,currency").eq("user_id", userId).order("created_at", { ascending:false }).limit(20),
+      supabase.from("withdrawals").select("id,amount_usd,payout_method,status,created_at").eq("user_id", userId).order("created_at", { ascending:false }).limit(10)
+    ]);
+    account = {
+      profile: profileResult.data,
+      wallet: walletResult.data,
+      transactions: transactionResult.data || [],
+      withdrawals: withdrawalResult.data || [],
+      errors: {
+        profile: profileResult.error,
+        wallet: walletResult.error,
+        transactions: transactionResult.error,
+        withdrawals: withdrawalResult.error
+      }
+    };
+  }
+
+  function transactionRows() {
+    if (account.errors.transactions) return '<p class="empty">Transaction history is temporarily unavailable.</p>';
+    if (!account.transactions.length) return '<p class="empty">No transactions have been recorded for this account yet.</p>';
+    return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th></tr></thead><tbody>${account.transactions.map((item) => {
+      const positive = String(item.type).toLowerCase() === "credit";
+      return `<tr><td>${escapeHtml(date(item.created_at))}</td><td>${escapeHtml(item.description || "Account activity")}</td><td>${escapeHtml(statusLabel(item.type))}</td><td class="amount ${positive ? "positive" : "negative"}">${positive ? "+" : "−"}${escapeHtml(money(Math.abs(Number(item.amount)), item.currency || "USD"))}</td></tr>`;
+    }).join("")}</tbody></table></div>`;
+  }
+
+  function withdrawalRows() {
+    if (account.errors.withdrawals) return '<p class="empty">Withdrawal history is temporarily unavailable.</p>';
+    if (!account.withdrawals.length) return '<p class="empty">No withdrawal requests have been recorded for this account.</p>';
+    return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Method</th><th>Status</th><th>Amount</th></tr></thead><tbody>${account.withdrawals.map((item) => `<tr><td>${escapeHtml(date(item.created_at))}</td><td>${escapeHtml(statusLabel(item.payout_method))}</td><td><span class="pill">${escapeHtml(statusLabel(item.status))}</span></td><td class="amount">${escapeHtml(money(item.amount_usd))}</td></tr>`).join("")}</tbody></table></div>`;
+  }
 
   const sections = {
     home: () => `
       <h2>Account overview</h2>
-      <p class="muted">Your account is connected to the LevelCash early-access preview.</p>
+      <p class="muted">A live, read-only view of the information currently stored for your account.</p>
       <div class="cards">
-        <div class="card"><strong>Partner activities</strong><p>Games, surveys and missions will appear here after partner integrations are approved and activated.</p></div>
-        <div class="card"><strong>Rewards wallet</strong><p>Confirmed rewards and activity history will be available after launch.</p></div>
-        <div class="card"><strong>Withdrawals</strong><p>Withdrawal options, minimums and conditions are still being finalized.</p></div>
-      </div>`,
+        <div class="card"><strong>Available wallet balance</strong><div class="value">${account.errors.wallet ? "Unavailable" : account.wallet ? escapeHtml(money(Number(account.wallet.balance_usd) - Number(account.wallet.reserved_usd || 0))) : "Not initialized"}</div><p>Based on your wallet record. No demo amount is displayed.</p></div>
+        <div class="card"><strong>Reserved balance</strong><div class="value">${account.errors.wallet ? "Unavailable" : account.wallet ? escapeHtml(money(account.wallet.reserved_usd || 0)) : "Not initialized"}</div><p>Funds reserved in the wallet, if any.</p></div>
+        <div class="card"><strong>Recorded transactions</strong><div class="value">${account.errors.transactions ? "Unavailable" : account.transactions.length}</div><p>Most recent records shown in Wallet.</p></div>
+      </div>
+      <h2 style="margin-top:26px">Recent activity</h2>${transactionRows()}`,
     missions: () => `
-      <h2>Missions</h2><p class="muted">Partner offers are not active yet.</p>
-      <div class="card"><span class="pill">Coming after partner approval</span><p style="margin-top:12px">Eligible games, surveys and partner missions will be listed here when the integrations are approved, tested and enabled. No activity or reward is currently available.</p></div>`,
+      <h2>Missions</h2><p class="muted">Partner activities are not active yet.</p>
+      <div class="card"><span class="pill">Pending partner activation</span><p style="margin-top:12px">Games, surveys and partner missions will appear here after partner approval, integration and testing. There are no activities to complete in this preview.</p></div>`,
     wallet: () => `
-      <h2>Wallet</h2><p class="muted">Your real reward balance will appear here when earning is activated.</p>
+      <h2>Wallet</h2><p class="muted">Balances and records retrieved from your account.</p>
       <div class="cards">
-        <div class="card"><strong>Available balance</strong><div class="value">Not available yet</div><p>No payable funds are being displayed in this preview.</p></div>
-        <div class="card"><strong>Pending rewards</strong><div class="value">Not available yet</div><p>Partner tracking and validation are not active.</p></div>
-        <div class="card"><strong>Activity history</strong><p>Reward and withdrawal records will appear here after launch.</p></div>
-      </div>`,
-    profile: (user) => `
+        <div class="card"><strong>Available balance</strong><div class="value">${account.errors.wallet ? "Unavailable" : account.wallet ? escapeHtml(money(Number(account.wallet.balance_usd) - Number(account.wallet.reserved_usd || 0))) : "Not initialized"}</div></div>
+        <div class="card"><strong>Total wallet balance</strong><div class="value">${account.errors.wallet ? "Unavailable" : account.wallet ? escapeHtml(money(account.wallet.balance_usd)) : "Not initialized"}</div></div>
+        <div class="card"><strong>Reserved balance</strong><div class="value">${account.errors.wallet ? "Unavailable" : account.wallet ? escapeHtml(money(account.wallet.reserved_usd || 0)) : "Not initialized"}</div></div>
+      </div>
+      <h2 style="margin-top:26px">Transaction history</h2>${transactionRows()}
+      <h2 style="margin-top:26px">Withdrawal history</h2>${withdrawalRows()}
+      <p class="subtle">Withdrawal requests cannot be created or changed from this preview.</p>`,
+    profile: () => `
       <h2>Profile</h2><p class="muted">Your signed-in account details.</p>
-      <div class="profile-row"><span class="muted">Name</span><br><strong>${escapeHtml(user.user_metadata?.full_name || "LevelCash member")}</strong></div>
-      <div class="profile-row"><span class="muted">Email</span><br><strong>${escapeHtml(user.email || "Not available")}</strong></div>
-      <div class="profile-row"><span class="muted">Account status</span><br><span class="pill">Early access</span></div>`
+      <div class="profile-row"><span class="muted">Name</span><br><strong>${escapeHtml(account.profile?.name || currentUser.user_metadata?.full_name || "LevelCash member")}</strong></div>
+      <div class="profile-row"><span class="muted">Email</span><br><strong>${escapeHtml(currentUser.email || "Not available")}</strong></div>
+      <div class="profile-row"><span class="muted">Member since</span><br><strong>${escapeHtml(date(account.profile?.created_at || currentUser.created_at))}</strong></div>
+      <div class="profile-row"><span class="muted">Account status</span><br><span class="pill">Early access</span></div>
+      <p class="subtle">Profile editing is not available in this preview.</p>`
   };
 
-  let currentUser = null;
   function showTab(tab) {
-    const render = sections[tab] || sections.home;
-    content.innerHTML = render(currentUser);
+    content.innerHTML = (sections[tab] || sections.home)();
     document.querySelectorAll("[data-tab]").forEach((button) => {
       button.setAttribute("aria-selected", String(button.dataset.tab === tab));
     });
@@ -111,9 +162,23 @@
     window.location.replace("./access.html");
   } else {
     currentUser = data.user;
-    const displayName = currentUser.user_metadata?.full_name || currentUser.email?.split("@")[0] || "there";
+    const displayName = account.profile?.name || currentUser.user_metadata?.full_name || currentUser.email?.split("@")[0] || "there";
     document.getElementById("welcomeTitle").textContent = `Welcome, ${displayName}`;
-    showTab("home");
+    try {
+      await loadAccount(currentUser.id);
+      const actualName = account.profile?.name || currentUser.user_metadata?.full_name || currentUser.email?.split("@")[0] || "there";
+      document.getElementById("welcomeTitle").textContent = `Welcome, ${actualName}`;
+      showTab("home");
+      const failed = Object.values(account.errors).filter(Boolean).length;
+      if (failed) {
+        errorMessage.textContent = "Some account information could not be loaded. Other available sections remain accessible.";
+        errorMessage.style.display = "block";
+      }
+    } catch (loadError) {
+      content.innerHTML = "<h2>Account information unavailable</h2><p class=\"muted\">We could not load your account data. Please refresh the page and try again.</p>";
+      errorMessage.textContent = "Your sign-in is still active, but the account data request failed.";
+      errorMessage.style.display = "block";
+    }
   }
 
   document.getElementById("logoutButton").addEventListener("click", async () => {
@@ -128,7 +193,6 @@
     }
     window.location.replace("./access.html");
   });
-
   supabase.auth.onAuthStateChange((event) => {
     if (event === "SIGNED_OUT") window.location.replace("./access.html");
   });
