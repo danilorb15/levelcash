@@ -160,7 +160,7 @@ async function redirectToCorrectDashboard() {
     if (!captchaToken) return showMessage("Complete the Cloudflare security check first.", true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: "https://danilorb15.github.io/levelcash/reset-password.html",
+        redirectTo: "https://levelcash.com.br/reset-password.html",
         captchaToken
       });
       if (error) throw error;
@@ -196,7 +196,7 @@ async function redirectToCorrectDashboard() {
               full_name: fullName,
               lc_device_id: getDeviceSignalId()
             },
-            emailRedirectTo: "https://danilorb15.github.io/levelcash/"
+            emailRedirectTo: "https://levelcash.com.br/"
           }
         });
         if (error) throw error;
