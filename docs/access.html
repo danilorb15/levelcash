@@ -16,6 +16,7 @@
     label{display:block;font-size:.9rem;margin:14px 0 6px;color:#dce6f2}input{width:100%;background:#0b1524;border:1px solid #354a62;border-radius:10px;padding:13px;color:var(--text);font:inherit}input:focus{outline:2px solid var(--accent);outline-offset:1px}
     .primary{width:100%;margin-top:20px;background:var(--accent);color:#082017;border:0;border-radius:10px;padding:13px;font:700 1rem system-ui;cursor:pointer}.primary:disabled{opacity:.6;cursor:wait}
     .message{display:none;margin-top:16px;padding:12px;border-radius:10px;background:#102b29;color:#b9f4db;overflow-wrap:anywhere}.message.error{background:#351b25;color:#ffc4cc}.small{font-size:.85rem;color:var(--muted);margin-top:18px}.small a,a{color:var(--accent)}.back{display:inline-block;margin-top:20px;color:var(--accent);text-decoration:none}
+    #turnstileWrap{margin-top:16px;min-height:65px}
     [hidden]{display:none!important}
   </style>
 </head>
@@ -38,6 +39,7 @@
       <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
       <label for="password">Password</label>
       <input id="password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="72" placeholder="12+ characters, upper/lowercase, number and symbol">
+      <div id="turnstileWrap"><div id="turnstileWidget"></div></div>
       <button class="primary" id="submitButton" type="submit">Create account</button>
     </form>
     <div id="message" class="message" role="status" aria-live="polite"></div>
@@ -59,6 +61,43 @@
   const signupTab = document.getElementById("signupTab");
   const loginTab = document.getElementById("loginTab");
   let mode = "signup";
+  let captchaToken = "";
+  let turnstileWidgetId = null;
+  let turnstileReady = false;
+
+  function loadTurnstile() {
+    return new Promise((resolve, reject) => {
+      if (window.turnstile) return resolve();
+      const existing = document.querySelector('script[data-turnstile-api]');
+      if (existing) {
+        existing.addEventListener("load", resolve, { once: true });
+        existing.addEventListener("error", reject, { once: true });
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.defer = true;
+      script.dataset.turnstileApi = "true";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+
+  async function setupTurnstile() {
+    if (turnstileReady || mode !== "signup") return;
+    await loadTurnstile();
+    if (turnstileWidgetId !== null) return;
+    turnstileWidgetId = window.turnstile.render("#turnstileWidget", {
+      sitekey: "0x4AAAAAAHJjSQRdPHmNXYxg",
+      theme: "dark",
+      callback: (token) => { captchaToken = token; },
+      "expired-callback": () => { captchaToken = ""; },
+      "error-callback": () => { captchaToken = ""; }
+    });
+    turnstileReady = true;
+  }
 
   function showMessage(text, error = false) {
     message.textContent = text;
@@ -73,6 +112,9 @@
     document.getElementById("password").autocomplete = signup ? "new-password" : "current-password";
     heading.textContent = signup ? "Create your account" : "Welcome back";
     submitButton.textContent = signup ? "Create account" : "Sign in";
+    document.getElementById("turnstileWrap").hidden = !signup;
+    if (!signup) captchaToken = "";
+    if (signup) setupTurnstile().catch(() => showMessage("Security check could not load. Please refresh and try again.", true));
     signupTab.setAttribute("aria-pressed", String(signup));
     loginTab.setAttribute("aria-pressed", String(!signup));
     message.style.display = "none";
@@ -93,10 +135,12 @@
         if (password.length < 12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
           throw new Error("Use at least 12 characters, including uppercase and lowercase letters, a number and a symbol.");
         }
+        if (!captchaToken) throw new Error("Please complete the security check before creating your account.");
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
+            captchaToken,
             data: { full_name: fullName },
             emailRedirectTo: "https://danilorb15.github.io/levelcash/"
           }
@@ -115,6 +159,10 @@
     } catch (error) {
       showMessage(error.message || "We could not complete your request. Please try again.", true);
     } finally {
+      if (mode === "signup" && turnstileWidgetId !== null && window.turnstile) {
+        captchaToken = "";
+        window.turnstile.reset(turnstileWidgetId);
+      }
       submitButton.disabled = false;
     }
   });
