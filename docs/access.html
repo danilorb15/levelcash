@@ -39,6 +39,7 @@
       <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
       <label for="password">Password</label>
       <input id="password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="72" placeholder="12+ characters, upper/lowercase, number and symbol">
+      <p id="forgotWrap" class="small" hidden><a href="#" id="forgotPassword">Forgot your password?</a></p>
       <div id="turnstileWrap"><div id="turnstileWidget"></div></div>
       <button class="primary" id="submitButton" type="submit">Create account</button>
     </form>
@@ -60,6 +61,8 @@
   const message = document.getElementById("message");
   const signupTab = document.getElementById("signupTab");
   const loginTab = document.getElementById("loginTab");
+  const passwordInput = document.getElementById("password");
+  const forgotWrap = document.getElementById("forgotWrap");
   let mode = "signup";
   let captchaToken = "";
   let turnstileWidgetId = null;
@@ -109,7 +112,10 @@
     const signup = mode === "signup";
     nameWrap.hidden = !signup;
     document.getElementById("fullName").required = signup;
-    document.getElementById("password").autocomplete = signup ? "new-password" : "current-password";
+    passwordInput.autocomplete = signup ? "new-password" : "current-password";
+    passwordInput.minLength = signup ? 12 : 0;
+    passwordInput.required = signup;
+    forgotWrap.hidden = signup;
     heading.textContent = signup ? "Create your account" : "Welcome back";
     submitButton.textContent = signup ? "Create account" : "Sign in";
     document.getElementById("turnstileWrap").hidden = false;
@@ -122,6 +128,25 @@
   }
   signupTab.addEventListener("click", () => setMode("signup"));
   loginTab.addEventListener("click", () => setMode("login"));
+  document.getElementById("forgotPassword").addEventListener("click", async (event) => {
+    event.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    if (!email) return showMessage("Enter your account email first.", true);
+    if (!captchaToken) return showMessage("Complete the Cloudflare security check first.", true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: "https://danilorb15.github.io/levelcash/reset-password.html",
+        captchaToken
+      });
+      if (error) throw error;
+      showMessage("If an account exists for this email, a password recovery link has been sent. Check your inbox and spam folder.");
+    } catch (error) {
+      showMessage(error.message || "We could not send the recovery email. Please try again.", true);
+    } finally {
+      captchaToken = "";
+      if (turnstileWidgetId !== null && window.turnstile) window.turnstile.reset(turnstileWidgetId);
+    }
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
