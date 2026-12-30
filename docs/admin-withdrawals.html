@@ -86,7 +86,7 @@
       list.innerHTML = '<p class="empty">There are no withdrawal requests yet.</p>';
       return;
     }
-    list.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Request</th><th>Member</th><th>Amount</th><th>PayPal email</th><th>Risk review</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>' +
+    list.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Request</th><th>Member</th><th>Amount</th><th>PayPal email</th><th>Risk review</th><th>Shared review log</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>' +
       rows.map((item) => {
         let actions = '<span class="subtle">No action available</span>';
         if (item.status === "pending") {
@@ -94,7 +94,7 @@
         } else if (item.status === "approved") {
           actions = '<div class="actions"><button class="action paid" data-id="' + Number(item.id) + '" data-status="paid">Mark paid</button></div><span class="subtle">Only after confirmed PayPal payment.</span>';
         }
-        return '<tr><td>#' + Number(item.id) + '</td><td>' + escapeHtml(item.customer_name || "Member") + '</td><td>' + escapeHtml(money(item.amount_usd)) + '</td><td>' + escapeHtml(item.payout_email) + '</td><td>' + (Number(item.other_accounts_same_payout || 0) > 0 ? '<span class="risk-flag">Review: same payout on ' + Number(item.other_accounts_same_payout) + ' other account(s)</span>' : '<span class="risk-clear">No matching payout found</span>') + '</td><td><span class="pill">' + escapeHtml(label(item.status)) + '</span></td><td>' + escapeHtml(date(item.created_at)) + '</td><td>' + actions + '</td></tr>';
+        return '<tr><td>#' + Number(item.id) + '</td><td>' + escapeHtml(item.customer_name || "Member") + '</td><td>' + escapeHtml(money(item.amount_usd)) + '</td><td>' + escapeHtml(item.payout_email) + '</td><td>' + (Number(item.other_accounts_same_payout || 0) > 0 ? '<span class="risk-flag">Review: same payout on ' + Number(item.other_accounts_same_payout) + ' other account(s)</span>' : '<span class="risk-clear">No matching payout found</span>') + '</td><td>' + (Number(item.shared_review_count || 0) > 0 ? '<span class="risk-clear">Recorded ' + Number(item.shared_review_count) + ' review(s); last ' + escapeHtml(date(item.last_shared_review_at)) + '</span>' : '<span class="risk-clear">No review recorded</span>') + '</td><td><span class="pill">' + escapeHtml(label(item.status)) + '</span></td><td>' + escapeHtml(date(item.created_at)) + '</td><td>' + actions + '</td></tr>';
       }).join("") + '</tbody></table></div>';
     list.querySelectorAll("button[data-status]").forEach((button) => {
       button.addEventListener("click", () => updateStatus(button));
@@ -127,12 +127,23 @@
       paid: "Confirm that PayPal has already completed payment for request #" + id + "? This will deduct the amount from the wallet and record the debit."
     };
     if (!Number.isSafeInteger(id) || !prompts[status] || !window.confirm(prompts[status])) return;
+    let reviewNote = "";
+    if (status === "approved" && sharedAccounts > 0) {
+      const enteredNote = window.prompt("Record the reason this shared PayPal destination is considered legitimate (at least 10 characters). This note will be stored in the restricted admin review log.");
+      if (enteredNote === null) return;
+      reviewNote = enteredNote.trim();
+      if (reviewNote.length < 10) {
+        showMessage("Approval cancelled: enter a review note with at least 10 characters.");
+        return;
+      }
+    }
     button.disabled = true;
     try {
       const { error } = await supabase.rpc("admin_update_withdrawal", {
         p_withdrawal_id: id,
         p_status: status,
-        p_confirm_shared_payout: status === "approved" && sharedAccounts > 0
+        p_confirm_shared_payout: status === "approved" && sharedAccounts > 0,
+        p_review_note: reviewNote
       });
       if (error) throw error;
       const { error: emailError } = await supabase.functions.invoke("notify-withdrawal-status", {
