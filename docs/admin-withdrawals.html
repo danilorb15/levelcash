@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#101827">
+  <title>Withdrawal administration — LevelCash</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--text:#f4f7fb;--muted:#aab7c9;--accent:#67e0b1;--line:#293d54}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#1b3550 0,var(--bg) 58%);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    main{width:min(1100px,calc(100% - 32px));margin:0 auto;padding:28px 0 54px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:26px}.brand{font-size:1.25rem;font-weight:850;color:var(--text);text-decoration:none}
+    button{font:inherit;cursor:pointer}.logout,.refresh{border:1px solid #46627d;background:#111e30;color:var(--text);padding:9px 14px;border-radius:10px}
+    h1{font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.15;margin:6px 0}.muted{color:var(--muted)}.eyebrow{color:var(--accent);font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .notice{border:1px solid #806a3e;background:#2a2518;color:#f4dfaa;border-radius:14px;padding:14px 16px;margin:18px 0 24px}
+    .panel{background:linear-gradient(145deg,#15243a,#101a2a);border:1px solid #26384d;border-radius:18px;padding:clamp(16px,3vw,26px)}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.table-wrap{overflow-x:auto;margin-top:16px}
+    table{width:100%;border-collapse:collapse;min-width:780px;font-size:.92rem}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:650}
+    .pill{display:inline-block;border:1px solid #52647a;color:#c6d2df;border-radius:999px;padding:3px 9px;font-size:.78rem}
+    .actions{display:flex;gap:7px;flex-wrap:wrap}.action{border:1px solid #46627d;background:#14243a;color:var(--text);padding:7px 10px;border-radius:8px;font-size:.85rem}.approve{border-color:#4c9d83;color:var(--accent)}.reject{border-color:#9b5963;color:#ffc4cc}.paid{border-color:#4c9d83;background:#18352f;color:var(--accent)}
+    button:disabled{opacity:.5;cursor:wait}.message{display:none;margin:14px 0;padding:12px;border-radius:10px;background:#351b25;color:#ffc4cc}.message.ok{background:#102b29;color:#b9f4db}.empty{padding:22px 0;color:var(--muted)}
+    .subtle{font-size:.85rem;color:var(--muted)}footer{text-align:center;color:#8292a8;font-size:.85rem;padding-top:24px}a{color:var(--accent)}
+    @media(max-width:560px){main{padding-top:18px}header{align-items:flex-start}}
+  </style>
+</head>
+<body>
+<main>
+  <header><a class="brand" href="./">LevelCash · Admin</a><button class="logout" id="logoutButton" type="button">Sign out</button></header>
+  <section>
+    <div class="eyebrow">Restricted administration</div>
+    <h1>Withdrawal requests</h1>
+    <p class="muted">Review requests and update their status after the required checks.</p>
+  </section>
+  <div class="notice"><strong>Manual payment only:</strong> approving a request does not send money. Use the payment provider separately. Select “Mark paid” only after PayPal confirms the transfer. That action deducts the reserved amount from the user's wallet and records the debit.</div>
+  <section class="panel">
+    <div class="toolbar"><strong>All withdrawal requests</strong><button class="refresh" id="refreshButton" type="button">Refresh</button></div>
+    <div id="message" class="message" role="alert" aria-live="polite"></div>
+    <div id="requestList" class="empty">Checking administrator access…</div>
+    <p class="subtle">Access is verified by the database for every administrative request. This page contains no payment credentials and does not initiate PayPal transfers.</p>
+  </section>
+  <footer>© 2026 LevelCash · <a href="./dashboard.html">Member dashboard</a></footer>
+</main>
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+  const supabase = createClient(
+    "https://mjtwjbcghicshqxzxsty.supabase.co",
+    "sb_publishable_y_3HiaqzPZLLUyIBMbV9bQ_KutZI1GB"
+  );
+  const list = document.getElementById("requestList");
+  const message = document.getElementById("message");
+  const refreshButton = document.getElementById("refreshButton");
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+  const money = (value) => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(value));
+  const date = (value) => {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? "—" : new Intl.DateTimeFormat("en-US",{dateStyle:"medium",timeStyle:"short"}).format(parsed);
+  };
+  const label = (value) => String(value || "unknown").replace(/[_-]/g," ").replace(/\b\w/g,(letter)=>letter.toUpperCase());
+
+  function showMessage(text, ok=false) {
+    message.textContent = text;
+    message.className = ok ? "message ok" : "message";
+    message.style.display = "block";
+  }
+  function renderRows(rows) {
+    if (!rows.length) {
+      list.innerHTML = '<p class="empty">There are no withdrawal requests yet.</p>';
+      return;
+    }
+    list.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Request</th><th>Member</th><th>Amount</th><th>PayPal email</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>' +
+      rows.map((item) => {
+        let actions = '<span class="subtle">No action available</span>';
+        if (item.status === "pending") {
+          actions = '<div class="actions"><button class="action approve" data-id="' + Number(item.id) + '" data-status="approved">Approve</button><button class="action reject" data-id="' + Number(item.id) + '" data-status="rejected">Reject</button></div>';
+        } else if (item.status === "approved") {
+          actions = '<div class="actions"><button class="action paid" data-id="' + Number(item.id) + '" data-status="paid">Mark paid</button></div><span class="subtle">Only after confirmed PayPal payment.</span>';
+        }
+        return '<tr><td>#' + Number(item.id) + '</td><td>' + escapeHtml(item.customer_name || "Member") + '</td><td>' + escapeHtml(money(item.amount_usd)) + '</td><td>' + escapeHtml(item.payout_email) + '</td><td><span class="pill">' + escapeHtml(label(item.status)) + '</span></td><td>' + escapeHtml(date(item.created_at)) + '</td><td>' + actions + '</td></tr>';
+      }).join("") + '</tbody></table></div>';
+    list.querySelectorAll("button[data-status]").forEach((button) => {
+      button.addEventListener("click", () => updateStatus(button));
+    });
+  }
+  async function loadRequests() {
+    refreshButton.disabled = true;
+    list.textContent = "Loading requests…";
+    message.style.display = "none";
+    try {
+      const { data, error } = await supabase.rpc("admin_list_withdrawals");
+      if (error) throw error;
+      renderRows(data || []);
+    } catch (error) {
+      list.innerHTML = '<p class="empty">Administrative access could not be verified. Sign in with the authorized administrator account.</p>';
+      showMessage(error.message || "Unable to load withdrawal requests.");
+    } finally {
+      refreshButton.disabled = false;
+    }
+  }
+  async function updateStatus(button) {
+    const id = Number(button.dataset.id);
+    const status = button.dataset.status;
+    const prompts = {
+      approved: "Approve request #" + id + "? This does not send a payment.",
+      rejected: "Reject request #" + id + "? The reserved amount will be released to the member's available balance.",
+      paid: "Confirm that PayPal has already completed payment for request #" + id + "? This will deduct the amount from the wallet and record the debit."
+    };
+    if (!Number.isSafeInteger(id) || !prompts[status] || !window.confirm(prompts[status])) return;
+    button.disabled = true;
+    try {
+      const { error } = await supabase.rpc("admin_update_withdrawal", {
+        p_withdrawal_id: id,
+        p_status: status
+      });
+      if (error) throw error;
+      showMessage("Request #" + id + " updated: " + label(status) + ".", true);
+      await loadRequests();
+    } catch (error) {
+      showMessage(error.message || "The request could not be updated.");
+      button.disabled = false;
+    }
+  }
+  refreshButton.addEventListener("click", loadRequests);
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError || !authData.user) {
+    window.location.replace("./access.html");
+  } else {
+    await loadRequests();
+  }
+  document.getElementById("logoutButton").addEventListener("click", async () => {
+    const button = document.getElementById("logoutButton");
+    button.disabled = true;
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      showMessage("We could not sign you out. Please try again.");
+      button.disabled = false;
+      return;
+    }
+    window.location.replace("./access.html");
+  });
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") window.location.replace("./access.html");
+  });
+</script>
+</body>
+</html>
