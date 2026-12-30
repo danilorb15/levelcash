@@ -47,7 +47,7 @@
     <p class="subtle">If any detail does not match, stop and investigate. Never mark a request paid to make the dashboard look complete.</p>
   </section>
   <section class="panel">
-    <div class="toolbar"><strong>All withdrawal requests</strong><div class="actions"><button class="refresh" id="testEmailButton" type="button">Send test email</button><button class="refresh" id="refreshButton" type="button">Refresh</button></div></div>
+    <div class="toolbar"><strong>All withdrawal requests</strong><div class="actions"><button class="refresh" id="testEmailButton" type="button">Send test email</button><button class="refresh" id="testStatusesButton" type="button">Test 3 status emails</button><button class="refresh" id="refreshButton" type="button">Refresh</button></div></div>
     <div id="message" class="message" role="alert" aria-live="polite"></div>
     <div id="requestList" class="empty">Checking administrator access…</div>
     <p class="subtle">Access is verified by the database for every administrative request. This page contains no payment credentials and does not initiate PayPal transfers.</p>
@@ -64,6 +64,7 @@
   const message = document.getElementById("message");
   const refreshButton = document.getElementById("refreshButton");
   const testEmailButton = document.getElementById("testEmailButton");
+  const testStatusesButton = document.getElementById("testStatusesButton");
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[char]);
@@ -144,6 +145,24 @@
     }
   }
   refreshButton.addEventListener("click", loadRequests);
+  testStatusesButton.addEventListener("click", async () => {
+    if (!window.confirm("Send three clearly labelled simulation emails (approved, rejected and paid) to the administrator account? No withdrawal, payment or balance will be changed.")) return;
+    testStatusesButton.disabled = true;
+    try {
+      const { data, error } = await supabase.functions.invoke("notify-withdrawal-status", {
+        body: { action: "test_statuses" }
+      });
+      if (error) throw error;
+      if (!data || data.success !== true || data.sent !== 3) {
+        throw new Error("Not all three simulation emails were sent.");
+      }
+      showMessage("All 3 simulation emails were sent to the administrator account. No financial records were changed.", true);
+    } catch (_error) {
+      showMessage("The three simulation emails could not all be sent. Check the function logs.");
+    } finally {
+      testStatusesButton.disabled = false;
+    }
+  });
   testEmailButton.addEventListener("click", async () => {
     testEmailButton.disabled = true;
     try {
