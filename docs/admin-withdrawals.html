@@ -90,7 +90,7 @@
       rows.map((item) => {
         let actions = '<span class="subtle">No action available</span>';
         if (item.status === "pending") {
-          actions = '<div class="actions"><button class="action approve" data-id="' + Number(item.id) + '" data-status="approved">Approve</button><button class="action reject" data-id="' + Number(item.id) + '" data-status="rejected">Reject</button></div>';
+          actions = '<div class="actions"><button class="action approve" data-id="' + Number(item.id) + '" data-status="approved" data-shared="' + Number(item.other_accounts_same_payout || 0) + '">Approve</button><button class="action reject" data-id="' + Number(item.id) + '" data-status="rejected">Reject</button></div>';
         } else if (item.status === "approved") {
           actions = '<div class="actions"><button class="action paid" data-id="' + Number(item.id) + '" data-status="paid">Mark paid</button></div><span class="subtle">Only after confirmed PayPal payment.</span>';
         }
@@ -118,8 +118,11 @@
   async function updateStatus(button) {
     const id = Number(button.dataset.id);
     const status = button.dataset.status;
+    const sharedAccounts = Number(button.dataset.shared || 0);
     const prompts = {
-      approved: "Approve request #" + id + "? This does not send a payment.",
+      approved: sharedAccounts > 0
+        ? "WARNING: this PayPal destination is also used by " + sharedAccounts + " other account(s). Have you reviewed those accounts and documented why this shared destination is legitimate? Approval does not send a payment."
+        : "Approve request #" + id + "? This does not send a payment.",
       rejected: "Reject request #" + id + "? The reserved amount will be released to the member's available balance.",
       paid: "Confirm that PayPal has already completed payment for request #" + id + "? This will deduct the amount from the wallet and record the debit."
     };
@@ -128,7 +131,8 @@
     try {
       const { error } = await supabase.rpc("admin_update_withdrawal", {
         p_withdrawal_id: id,
-        p_status: status
+        p_status: status,
+        p_confirm_shared_payout: status === "approved" && sharedAccounts > 0
       });
       if (error) throw error;
       const { error: emailError } = await supabase.functions.invoke("notify-withdrawal-status", {
