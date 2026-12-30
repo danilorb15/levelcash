@@ -37,7 +37,7 @@
       <label for="email">Email</label>
       <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
       <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="At least 8 characters">
+      <input id="password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="72" placeholder="12+ characters, upper/lowercase, number and symbol">
       <button class="primary" id="submitButton" type="submit">Create account</button>
     </form>
     <div id="message" class="message" role="status" aria-live="polite"></div>
@@ -90,6 +90,9 @@
       if (mode === "signup") {
         const fullName = document.getElementById("fullName").value.trim();
         if (!fullName) throw new Error("Please enter your name.");
+        if (password.length < 12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+          throw new Error("Use at least 12 characters, including uppercase and lowercase letters, a number and a symbol.");
+        }
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
