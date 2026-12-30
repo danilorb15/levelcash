@@ -33,6 +33,19 @@
     <p class="muted">Review requests and update their status after the required checks.</p>
   </section>
   <div class="notice"><strong>Manual payment only:</strong> approving a request does not send money. Use the payment provider separately. Select “Mark paid” only after PayPal confirms the transfer. That action deducts the reserved amount from the user's wallet and records the debit.</div>
+  <section class="panel" style="margin-bottom:18px">
+    <h2>Manual payout procedure</h2>
+    <ol>
+      <li><strong>Review the request:</strong> confirm the member account, requested amount, PayPal email and current status.</li>
+      <li><strong>Check eligibility:</strong> confirm the related partner reward is validated and the funds are actually available to LevelCash. Do not pay pending, reversed, disputed or unconfirmed partner activity.</li>
+      <li><strong>Approve or reject:</strong> approval only reserves the request for payment; it does not transfer money. Reject only when there is a documented reason.</li>
+      <li><strong>Pay separately:</strong> sign in to PayPal independently and send the exact approved amount to the verified payout email. Check the recipient and currency before confirming.</li>
+      <li><strong>Confirm receipt:</strong> wait for PayPal's completed transaction confirmation. Do not rely on a screenshot or a pending transfer.</li>
+      <li><strong>Mark paid:</strong> return here and select “Mark paid” only after PayPal confirms completion. The system then deducts the reserved amount and records the debit.</li>
+      <li><strong>Keep evidence:</strong> retain the PayPal transaction reference and reconcile it with the withdrawal request for your records. Never store passwords or payment credentials in this dashboard.</li>
+    </ol>
+    <p class="subtle">If any detail does not match, stop and investigate. Never mark a request paid to make the dashboard look complete.</p>
+  </section>
   <section class="panel">
     <div class="toolbar"><strong>All withdrawal requests</strong><button class="refresh" id="refreshButton" type="button">Refresh</button></div>
     <div id="message" class="message" role="alert" aria-live="polite"></div>
