@@ -86,7 +86,7 @@
   }
 
   async function setupTurnstile() {
-    if (turnstileReady || mode !== "signup") return;
+    if (turnstileReady) return;
     await loadTurnstile();
     if (turnstileWidgetId !== null) return;
     turnstileWidgetId = window.turnstile.render("#turnstileWidget", {
@@ -112,9 +112,9 @@
     document.getElementById("password").autocomplete = signup ? "new-password" : "current-password";
     heading.textContent = signup ? "Create your account" : "Welcome back";
     submitButton.textContent = signup ? "Create account" : "Sign in";
-    document.getElementById("turnstileWrap").hidden = !signup;
-    if (!signup) captchaToken = "";
-    if (signup) setupTurnstile().catch(() => showMessage("Security check could not load. Please refresh and try again.", true));
+    document.getElementById("turnstileWrap").hidden = false;
+    captchaToken = "";
+    setupTurnstile().catch(() => showMessage("Security check could not load. Please refresh and try again.", true));
     signupTab.setAttribute("aria-pressed", String(signup));
     loginTab.setAttribute("aria-pressed", String(!signup));
     message.style.display = "none";
@@ -152,7 +152,8 @@
           showMessage("Registration received. Check your email and confirm your address before signing in.");
         }
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (!captchaToken) throw new Error("Please complete the security check before signing in.");
+        const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
         if (error) throw error;
         window.location.replace("./dashboard.html");
       }
