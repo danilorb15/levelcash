@@ -114,6 +114,7 @@
     submitButton.textContent = signup ? "Create account" : "Sign in";
     document.getElementById("turnstileWrap").hidden = false;
     captchaToken = "";
+    if (turnstileWidgetId !== null && window.turnstile) window.turnstile.reset(turnstileWidgetId);
     setupTurnstile().catch(() => showMessage("Security check could not load. Please refresh and try again.", true));
     signupTab.setAttribute("aria-pressed", String(signup));
     loginTab.setAttribute("aria-pressed", String(!signup));
@@ -172,6 +173,8 @@
   if (session) {
     setMode("login");
     window.location.replace("./dashboard.html");
+  } else {
+    setupTurnstile().catch(() => showMessage("Security check could not load. Please refresh and try again.", true));
   }
 </script>
 </body>
