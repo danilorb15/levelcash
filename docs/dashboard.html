@@ -77,25 +77,28 @@
   const statusLabel = (value) => String(value || "unknown").replace(/[_-]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
   let currentUser = null;
-  let account = { profile:null, wallet:null, transactions:[], withdrawals:[], errors:{} };
+  let account = { profile:null, wallet:null, transactions:[], withdrawals:[], withdrawalEvents:[], errors:{} };
 
   async function loadAccount(userId) {
-    const [profileResult, walletResult, transactionResult, withdrawalResult] = await Promise.all([
+    const [profileResult, walletResult, transactionResult, withdrawalResult, withdrawalEventsResult] = await Promise.all([
       supabase.from("profiles").select("name,created_at").eq("id", userId).maybeSingle(),
       supabase.from("wallets").select("balance_usd,reserved_usd").eq("user_id", userId).maybeSingle(),
       supabase.from("transactions").select("id,description,amount,type,created_at,currency").eq("user_id", userId).order("created_at", { ascending:false }).limit(20),
-      supabase.from("withdrawals").select("id,amount_usd,payout_method,status,created_at").eq("user_id", userId).order("created_at", { ascending:false }).limit(10)
+      supabase.from("withdrawals").select("id,amount_usd,payout_method,status,created_at").eq("user_id", userId).order("created_at", { ascending:false }).limit(10),
+      supabase.from("withdrawal_status_events").select("id,withdrawal_id,old_status,new_status,changed_at").eq("user_id", userId).order("changed_at", { ascending:false }).limit(30)
     ]);
     account = {
       profile: profileResult.data,
       wallet: walletResult.data,
       transactions: transactionResult.data || [],
       withdrawals: withdrawalResult.data || [],
+      withdrawalEvents: withdrawalEventsResult.data || [],
       errors: {
         profile: profileResult.error,
         wallet: walletResult.error,
         transactions: transactionResult.error,
-        withdrawals: withdrawalResult.error
+        withdrawals: withdrawalResult.error,
+        withdrawalEvents: withdrawalEventsResult.error
       }
     };
   }
@@ -112,7 +115,20 @@
   function withdrawalRows() {
     if (account.errors.withdrawals) return '<p class="empty">Withdrawal history is temporarily unavailable.</p>';
     if (!account.withdrawals.length) return '<p class="empty">No withdrawal requests have been recorded for this account.</p>';
-    return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Method</th><th>Status</th><th>Amount</th></tr></thead><tbody>${account.withdrawals.map((item) => `<tr><td>${escapeHtml(date(item.created_at))}</td><td>${escapeHtml(statusLabel(item.payout_method))}</td><td><span class="pill">${escapeHtml(statusLabel(item.status))}</span></td><td class="amount">${escapeHtml(money(item.amount_usd))}</td></tr>`).join("")}</tbody></table></div>`;
+    const statusHelp = {
+      pending: "Your request is awaiting review. The amount remains reserved while it is checked.",
+      approved: "Your request was approved. Payment is still pending; approval does not mean money has been sent.",
+      rejected: "Your request was rejected. The reserved amount should be released back to your available balance.",
+      paid: "Payment has been marked as completed after the payment provider confirmed it."
+    };
+    const rows = account.withdrawals.map((item) => {
+      const events = account.withdrawalEvents.filter((event) => Number(event.withdrawal_id) === Number(item.id)).sort((a,b) => new Date(b.changed_at) - new Date(a.changed_at));
+      const history = events.length
+        ? `<ul>${events.map((event) => `<li>${escapeHtml(statusLabel(event.new_status))} · ${escapeHtml(date(event.changed_at))}</li>`).join("")}</ul>`
+        : '<p class="subtle">Detailed status history will appear for changes recorded from December 30, 2026 onward. Earlier status changes were not logged.</p>';
+      return `<div class="card" style="margin-top:12px"><strong>Request #${Number(item.id)} · ${escapeHtml(money(item.amount_usd))}</strong><p><span class="pill">${escapeHtml(statusLabel(item.status))}</span></p><p>${escapeHtml(statusHelp[item.status] || "Check this status with LevelCash support if you need clarification.")}</p><p class="subtle">Submitted: ${escapeHtml(date(item.created_at))} · Method: ${escapeHtml(statusLabel(item.payout_method))}</p><strong>Status history</strong>${history}</div>`;
+    }).join("");
+    return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Method</th><th>Status</th><th>Amount</th></tr></thead><tbody>${account.withdrawals.map((item) => `<tr><td>${escapeHtml(date(item.created_at))}</td><td>${escapeHtml(statusLabel(item.payout_method))}</td><td><span class="pill">${escapeHtml(statusLabel(item.status))}</span></td><td class="amount">${escapeHtml(money(item.amount_usd))}</td></tr>`).join("")}</tbody></table></div><h3 style="margin-top:22px">Request details & status updates</h3>${rows}${account.errors.withdrawalEvents ? '<p class="subtle">Detailed status history is temporarily unavailable.</p>' : ''}`;
   }
 
   const sections = {
