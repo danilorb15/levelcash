@@ -7,23 +7,23 @@
   <meta name="theme-color" content="#101827">
   <title>My LevelCash — Dashboard</title>
   <style>
-    :root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--text:#f4f7fb;--muted:#aab7c9;--accent:#67e0b1;--line:#293d54}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#1b3550 0,var(--bg) 58%);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    :root{color-scheme:dark;--bg:#06140d;--panel:#0d2115;--text:#f5f8f1;--muted:#b8c8b8;--accent:#39df78;--gold:#f4c542;--line:#285638}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 78% 0,rgba(42,176,78,.24) 0,transparent 38%),radial-gradient(ellipse at 12% 22%,rgba(244,197,66,.10) 0,transparent 32%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
     main{width:min(980px,calc(100% - 32px));margin:0 auto;padding:28px 0 54px}
-    header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:28px}.brand{font-size:1.25rem;font-weight:850;color:var(--text);text-decoration:none;letter-spacing:-.03em}
+    header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:28px}.brand{display:inline-flex;align-items:center;gap:2px;font-size:1.55rem;font-weight:950;color:#f5f8f1;text-decoration:none;letter-spacing:-.055em;text-shadow:0 2px 18px rgba(57,223,120,.2)}.brand-crown{color:var(--gold);font-size:1.3rem;margin-right:5px}.brand-cash{color:var(--gold)}
     button{font:inherit;cursor:pointer}.header-actions{display:flex;align-items:center;gap:9px}.logout,.refresh{padding:9px 14px;border-radius:10px;font-weight:650;transition:background .18s,border-color .18s,opacity .18s}.logout{border:1px solid #46627d;background:#111e30;color:var(--text)}.logout:hover{background:#192b40;border-color:#66829f}.refresh{border:1px solid #4c9d83;background:#18352f;color:var(--accent)}.refresh:hover{background:#204438;border-color:#67b99c}.refresh:disabled,.logout:disabled{opacity:.6;cursor:wait}
     .welcome{margin-bottom:22px}.eyebrow{color:var(--accent);font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.welcome h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.15;margin:6px 0}.muted{color:var(--muted)}
-    .notice{border:1px solid #806a3e;background:#2a2518;color:#f4dfaa;border-radius:14px;padding:14px 16px;margin:18px 0 24px}
+    .notice{border:1px solid rgba(244,197,66,.48);background:linear-gradient(110deg,rgba(27,83,42,.72),rgba(68,52,13,.42));color:#f8e7ad;border-radius:14px;padding:14px 16px;margin:18px 0 24px;box-shadow:0 10px 30px rgba(0,0,0,.16)}
     nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:20px 0}
-    nav button{background:#101c2d;border:1px solid #30445d;color:var(--muted);padding:12px 8px;border-radius:11px;font-weight:650}
-    nav button[aria-selected="true"]{background:#18352f;border-color:#4c9d83;color:var(--accent)}
-    .panel{background:linear-gradient(145deg,#15243a,#101a2a);border:1px solid #26384d;border-radius:18px;padding:clamp(20px,4vw,30px);min-height:260px}
+    nav button{background:#0b1d12;border:1px solid #285638;color:var(--muted);padding:12px 8px;border-radius:11px;font-weight:650}
+    nav button[aria-selected="true"]{background:linear-gradient(120deg,#174b28,#3b3212);border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(244,197,66,.12)}
+    .panel{background:linear-gradient(145deg,rgba(16,49,27,.96),rgba(8,25,15,.98));border:1px solid #285638;border-radius:18px;padding:clamp(20px,4vw,30px);min-height:260px;box-shadow:0 18px 50px rgba(0,0,0,.2)}
     h2{margin:0 0 8px;font-size:1.35rem}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}
-    .card{background:#0d1929;border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.card strong{display:block;margin-bottom:5px}.card p{margin:0;color:var(--muted);font-size:.92rem}
+    .card{background:linear-gradient(145deg,#10291a,#0a1c11);border:1px solid #285638;border-radius:14px;padding:16px;min-width:0}.card strong{display:block;margin-bottom:5px}.card p{margin:0;color:var(--muted);font-size:.92rem}
     .value{font-size:1.35rem;font-weight:750;color:#e8f4f0;overflow-wrap:anywhere}.pill{display:inline-block;border:1px solid #52647a;color:#c6d2df;border-radius:999px;padding:3px 9px;font-size:.78rem}
     .message{display:none;margin-top:14px;padding:12px;border-radius:10px;background:#351b25;color:#ffc4cc}.profile-row{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.profile-row:last-child{border:0}
     .table-wrap{overflow-x:auto;margin-top:14px}table{width:100%;border-collapse:collapse;min-width:520px;font-size:.92rem}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650}td.amount{white-space:nowrap;font-weight:700}.empty{padding:18px 0;color:var(--muted)}
-    .positive{color:var(--accent)}.negative{color:#ffb4bd}.subtle{font-size:.85rem;color:var(--muted)}
+    .positive{color:var(--accent)}.app-soon{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:22px;padding:18px 20px;border:1px solid rgba(244,197,66,.48);border-radius:16px;background:linear-gradient(105deg,rgba(22,92,43,.72),rgba(48,39,12,.72));box-shadow:inset 0 1px rgba(255,255,255,.04)}.app-soon strong{display:block;color:#ffe08a;font-size:1.05rem}.app-soon p{margin:4px 0 0;color:var(--muted);font-size:.9rem}.app-icon{flex:0 0 auto;width:54px;height:54px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#f8d65b,#d69b16);color:#15351d;font-size:1.8rem;box-shadow:0 6px 20px rgba(244,197,66,.18)}.app-soon-copy{flex:1}.soon-tag{flex:0 0 auto;border:1px solid var(--gold);border-radius:999px;padding:5px 10px;color:#ffe08a;font-size:.76rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.negative{color:#ffb4bd}.subtle{font-size:.85rem;color:var(--muted)}
     footer{text-align:center;color:#8292a8;font-size:.85rem;padding-top:24px}a{color:var(--accent)}
     @media(max-width:520px){main{padding-top:18px}nav{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:flex-start}.header-actions{gap:7px}.header-actions button{padding:8px 10px;font-size:.88rem}}
   </style>
@@ -31,15 +31,15 @@
 <body>
 <main>
   <header>
-    <a class="brand" href="./">LevelCash</a>
+    <a class="brand" href="./" aria-label="LevelCash"><span class="brand-crown" aria-hidden="true">♛</span><span>Level</span><span class="brand-cash">Cash</span></a>
     <div class="header-actions"><button class="refresh" id="refreshButton" type="button">Refresh data</button><button class="logout" id="logoutButton" type="button">Sign out</button></div>
   </header>
   <section class="welcome">
-    <div class="eyebrow">Member area · Early access</div>
-    <h1 id="welcomeTitle">Welcome to LevelCash</h1>
-    <p class="muted">Your personal account overview.</p>
+    <div class="eyebrow">Sua área de recompensas</div>
+    <h1 id="welcomeTitle">Bem-vindo ao LevelCash</h1>
+    <p class="muted">Acompanhe sua conta, missões e recompensas.</p>
   </section>
-  <div class="notice"><strong>Development preview:</strong> partner campaigns and earning activities are not active yet. Withdrawal requests are not available in this preview. Only records already present in your account are displayed; no sample funds or transactions are added.</div>
+  <div class="notice"><strong>Bem-vindo ao LevelCash!</strong> Explore as campanhas disponíveis na Parede de Ofertas. A participação depende das regras e da elegibilidade de cada parceiro; recompensas passam por validação antes de serem confirmadas. Saques serão liberados quando os requisitos operacionais estiverem concluídos.</div>
   <nav aria-label="Account sections">
     <button type="button" data-tab="home" aria-selected="true">Home</button>
     <button type="button" data-tab="missions" aria-selected="false">Missions</button>
@@ -135,8 +135,9 @@
 
   const sections = {
     home: () => `
-      <h2>Account overview</h2>
-      <p class="muted">A live, read-only view of the information currently stored for your account.</p>
+      <h2>Visão geral da conta</h2>
+      <div class="app-soon"><div class="app-icon" aria-hidden="true">📱</div><div class="app-soon-copy"><strong>LevelCash para Android</strong><p>Estamos preparando nosso aplicativo. Por enquanto, aproveite a experiência diretamente pelo site.</p></div><span class="soon-tag">Em breve</span></div>
+      <p class="muted">Acompanhe seus dados e o saldo registrado na sua conta.</p>
       <div class="cards">
         <div class="card"><strong>Available wallet balance</strong><div class="value">${account.errors.wallet ? "Unavailable" : account.wallet ? escapeHtml(money(Number(account.wallet.balance_usd) - Number(account.wallet.reserved_usd || 0))) : "Not initialized"}</div><p>Based on your wallet record. No demo amount is displayed.</p></div>
         <div class="card"><strong>Reserved balance</strong><div class="value">${account.errors.wallet ? "Unavailable" : account.wallet ? escapeHtml(money(account.wallet.reserved_usd || 0)) : "Not initialized"}</div><p>Funds reserved in the wallet, if any.</p></div>
@@ -146,8 +147,8 @@
     missions: () => {
       const wallUrl = `https://offerwall.gg/wall/2d84c88f71c33d854a99b8f0fdab00be?userId=${encodeURIComponent(currentUser.id)}`;
       return `
-        <h2>Missions</h2>
-        <p class="muted">Complete partner activities and receive rewards in your LevelCash account.</p>
+        <h2>Missões e ofertas</h2>
+        <p class="muted">Confira as atividades disponíveis para sua conta.</p>
         <div class="card" style="padding:0;overflow:hidden">
           <iframe
             src="${wallUrl}"
@@ -161,7 +162,7 @@
       `;
     },
     wallet: () => `
-      <h2>Wallet</h2><p class="muted">Balances and records retrieved from your account.</p>
+      <h2>Carteira</h2><p class="muted">Saldos e registros vinculados à sua conta.</p>
       <div class="cards">
         <div class="card"><strong>Available balance</strong><div class="value">${account.errors.wallet ? "Unavailable" : account.wallet ? escapeHtml(money(Number(account.wallet.balance_usd) - Number(account.wallet.reserved_usd || 0))) : "Not initialized"}</div></div>
         <div class="card"><strong>Total wallet balance</strong><div class="value">${account.errors.wallet ? "Unavailable" : account.wallet ? escapeHtml(money(account.wallet.balance_usd)) : "Not initialized"}</div></div>
@@ -171,7 +172,7 @@
       <h2 style="margin-top:26px">Withdrawal history</h2>${withdrawalRows()}
       <p class="subtle">Withdrawal requests cannot be created or changed from this preview.</p>`,
     profile: () => `
-      <h2>Profile</h2><p class="muted">Your signed-in account details.</p>
+      <h2>Perfil</h2><p class="muted">Dados da sua conta conectada.</p>
       <div class="profile-row"><span class="muted">Name</span><br><strong>${escapeHtml(account.profile?.name || currentUser.user_metadata?.full_name || "LevelCash member")}</strong></div>
       <div class="profile-row"><span class="muted">Email</span><br><strong>${escapeHtml(currentUser.email || "Not available")}</strong></div>
       <div class="profile-row"><span class="muted">Member since</span><br><strong>${escapeHtml(date(account.profile?.created_at || currentUser.created_at))}</strong></div>
@@ -223,11 +224,11 @@
   } else {
     currentUser = data.user;
     const displayName = account.profile?.name || currentUser.user_metadata?.full_name || currentUser.email?.split("@")[0] || "there";
-    document.getElementById("welcomeTitle").textContent = `Welcome, ${displayName}`;
+    document.getElementById("welcomeTitle").textContent = `Olá, ${displayName}`;
     try {
       await loadAccount(currentUser.id);
       const actualName = account.profile?.name || currentUser.user_metadata?.full_name || currentUser.email?.split("@")[0] || "there";
-      document.getElementById("welcomeTitle").textContent = `Welcome, ${actualName}`;
+      document.getElementById("welcomeTitle").textContent = `Olá, ${actualName}`;
       showTab("home");
       const refreshedAt = new Intl.DateTimeFormat("en-US", { dateStyle:"medium", timeStyle:"short" }).format(new Date());
       document.getElementById("lastUpdated").textContent = "Last updated: " + refreshedAt + " · Times shown in your device's local time.";
