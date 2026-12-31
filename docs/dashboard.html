@@ -143,9 +143,23 @@
         <div class="card"><strong>Recorded transactions</strong><div class="value">${account.errors.transactions ? "Unavailable" : account.transactions.length}</div><p>Most recent records shown in Wallet.</p></div>
       </div>
       <h2 style="margin-top:26px">Recent activity</h2>${transactionRows()}`,
-    missions: () => `
-      <h2>Missions</h2><p class="muted">Partner activities are not active yet.</p>
-      <div class="card"><span class="pill">Pending partner activation</span><p style="margin-top:12px">Games, surveys and partner missions will appear here after partner approval, integration and testing. There are no activities to complete in this preview.</p></div>`,
+    missions: () => {
+      const wallUrl = `https://offerwall.gg/wall/2d84c88f71c33d854a99b8f0fdab00be?userId=${encodeURIComponent(currentUser.id)}`;
+      return `
+        <h2>Missions</h2>
+        <p class="muted">Complete partner activities and receive rewards in your LevelCash account.</p>
+        <div class="card" style="padding:0;overflow:hidden">
+          <iframe
+            src="${wallUrl}"
+            style="display:block;width:100%;height:800px;border:0;background:transparent"
+            title="LevelCash — Offerwall"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin">
+          </iframe>
+        </div>
+        <p class="muted" style="margin-top:12px">If the activities do not load here, <a href="${wallUrl}" target="_blank" rel="noopener noreferrer">open the offer wall in a new tab</a>.</p>
+      `;
+    },
     wallet: () => `
       <h2>Wallet</h2><p class="muted">Balances and records retrieved from your account.</p>
       <div class="cards">
