@@ -76,7 +76,9 @@ Deno.serve(async (req: Request) => {
     const status = (params.get("status") ?? "credited").trim().toLowerCase();
     const test = ["1", "true", "yes"].includes((params.get("test") ?? "0").trim().toLowerCase());
 
-    if (!isUuid(userId) || !transactionId || transactionId.length > 64 ||
+    // Offerwall's signed test callbacks use a synthetic userId (for example, "test-user-1").
+    // Only real, non-test conversions must carry a Supabase UUID.
+    if (!userId || (!test && !isUuid(userId)) || !transactionId || transactionId.length > 64 ||
         !/^-?\d+(\.\d+)?$/.test(currencyAmountRaw) ||
         !["credited", "reversed"].includes(status) ||
         !/^[0-9a-f]{64}$/.test(signature)) {
