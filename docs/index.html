@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="LevelCash is an early-access rewards platform. Account registration is open; partner offers are being prepared.">
   <meta name="theme-color" content="#080808">
   <meta name="offerwall-verification" content="ow-8a1fe709291efd602f92">
-  <title>LevelCash — Rewards. Progress. Opportunities.</title>
+  <title>LevelCash — Recompensas. Progresso. Oportunidades.</title>
   <style>
     :root{color-scheme:dark;--bg:#080808;--panel:#141414;--text:#f7f7f7;--muted:#b8b8b8;--accent:#d4af37;--gold:#d4af37}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#292318 0,var(--bg) 58%);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -22,17 +22,27 @@
     .screen figcaption{color:#e5edf7;font-weight:650;padding:10px 4px 2px}
     a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}footer{text-align:center;color:#8292a8;font-size:.85rem;padding-top:32px}
     @media(max-width:560px){main{padding-top:42px}.panel{padding:20px}.screenshots{gap:10px}.screen{padding:7px}.screen figcaption{font-size:.88rem}}
+  
+    .hero-showcase{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:22px;margin:0 0 28px;padding:24px 28px;min-height:330px;background:radial-gradient(circle at 78% 45%,rgba(212,175,55,.18),transparent 38%),linear-gradient(135deg,#17140d,#090909 72%);border:1px solid #65501e;border-radius:26px;overflow:hidden}
+    .hero-showcase h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.08;letter-spacing:-.045em;margin:10px 0 14px}.hero-showcase p{max-width:520px}
+    .hero-person{height:330px;display:flex;align-items:end;justify-content:center;overflow:hidden}.hero-person img{height:100%;width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 35px rgba(212,175,55,.16))}
+    .gold-cta{display:inline-flex;background:linear-gradient(135deg,#f1d47a,#c69a2c);color:#111;padding:12px 20px;border-radius:12px;font-weight:800}
+    @media(max-width:650px){.hero-showcase{grid-template-columns:1fr;gap:0;padding:22px 20px}.hero-person{height:250px;order:-1}.hero-showcase h1{font-size:2.2rem}}
   </style>
 </head>
 <body>
   <main>
     <header>
-      <p class="tag">A new rewards experience</p>
+      <p class="tag">UMA NOVA EXPERIÊNCIA DE RECOMPENSAS</p>
       <p class="brand"><span class="crown" aria-hidden="true">♛</span><span class="level">Level</span><span class="cash">Cash</span></p>
       <p>Rewards. Progress. Opportunities.</p>
       <span class="status">Early access · Account registration open</span>
-      <p style="margin-top:24px"><a href="./access.html" style="display:inline-block;background:#d4af37;color:#111;padding:12px 22px;border-radius:10px;font-weight:700">Create account / Sign in</a></p>
+      <p style="margin-top:24px"><a href="./access.html" style="display:inline-block;background:#d4af37;color:#111;padding:12px 22px;border-radius:10px;font-weight:700">Criar conta / Entrar</a></p>
     </header>
+    <section class="hero-showcase">
+      <div><p class="tag">Sua próxima conquista começa aqui</p><h1>Transforme seu tempo em novas recompensas.</h1><p>Descubra missões, jogos, pesquisas e ofertas de parceiros em uma experiência feita para evoluir com você.</p><a class="gold-cta" href="./access.html">Entrar no LevelCash</a></div>
+      <div class="hero-person"><img src="./assets/embaixadora.webp" alt="Embaixadora LevelCash" fetchpriority="high"></div>
+    </section>
     <section class="hero">
       <h1>Earn rewards for the things you do.</h1>
       <p>LevelCash is building a rewards experience around partner-provided missions, games, surveys, app testing and promotional offers. Account registration is open. Partner campaigns will become available as integrations are approved and launched.</p>
