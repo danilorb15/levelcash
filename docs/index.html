@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="LevelCash is an early-access rewards platform. Account registration is open; partner offers are being prepared.">
   <meta name="theme-color" content="#080808">
+  <script>
+    // Route Supabase recovery callbacks away from the homepage.
+    // Supabase's implicit-flow recovery links carry type=recovery in the URL hash.
+    (() => {
+      const query = new URLSearchParams(window.location.search);
+      const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const isRecovery = query.get("type") === "recovery" || hash.get("type") === "recovery";
+      if (isRecovery && !window.location.pathname.endsWith("/reset-password.html")) {
+        window.location.replace("/reset-password.html" + window.location.search + window.location.hash);
+      }
+    })();
+  </script>
   <meta name="offerwall-verification" content="ow-8a1fe709291efd602f92">
   <title>LevelCash — Recompensas. Progresso. Oportunidades.</title>
   <style>
