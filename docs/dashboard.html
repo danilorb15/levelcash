@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Your LevelCash account dashboard.">
-  <meta name="theme-color" content="#101827">
+  <meta name="theme-color" content="#080808">
   <title>My LevelCash — Dashboard</title>
   <style>
     :root{color-scheme:dark;--bg:#06140d;--panel:#0d2115;--text:#f5f8f1;--muted:#b8c8b8;--accent:#39df78;--gold:#f4c542;--line:#285638}
@@ -26,6 +26,25 @@
     .positive{color:var(--accent)}.app-soon{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:22px;padding:18px 20px;border:1px solid rgba(244,197,66,.48);border-radius:16px;background:linear-gradient(105deg,rgba(22,92,43,.72),rgba(48,39,12,.72));box-shadow:inset 0 1px rgba(255,255,255,.04)}.app-soon strong{display:block;color:#ffe08a;font-size:1.05rem}.app-soon p{margin:4px 0 0;color:var(--muted);font-size:.9rem}.app-icon{flex:0 0 auto;width:54px;height:54px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#f8d65b,#d69b16);color:#15351d;font-size:1.8rem;box-shadow:0 6px 20px rgba(244,197,66,.18)}.app-soon-copy{flex:1}.soon-tag{flex:0 0 auto;border:1px solid var(--gold);border-radius:999px;padding:5px 10px;color:#ffe08a;font-size:.76rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.negative{color:#ffb4bd}.subtle{font-size:.85rem;color:var(--muted)}
     footer{text-align:center;color:#8292a8;font-size:.85rem;padding-top:24px}a{color:var(--accent)}
     @media(max-width:520px){main{padding-top:18px}nav{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:flex-start}.header-actions{gap:7px}.header-actions button{padding:8px 10px;font-size:.88rem}}
+  
+    :root{--bg:#080808;--panel:#15120c;--text:#fff;--muted:#bdb6a7;--accent:#e0bd57;--gold:#e0bd57;--line:#4d3c19}
+    body{background:radial-gradient(ellipse at 50% 0,#33260c 0,#080808 55%);color:var(--text)}
+    main{width:min(1120px,calc(100% - 32px));padding-top:24px}
+    header{padding:14px 18px;border:1px solid #4c3b19;border-radius:18px;background:rgba(13,12,9,.88);backdrop-filter:blur(12px)}
+    .brand{color:#e0bd57}.brand-cash{color:#fff!important}.brand-crown{color:#e0bd57!important}
+    .logout{border-color:#554522;background:#11100c}.refresh{border-color:#94752a;background:#30250d;color:#f2d57a}
+    .welcome{position:relative;min-height:270px;display:flex;flex-direction:column;justify-content:center;padding:28px 36px;margin-top:22px;border:1px solid #6a5220;border-radius:24px;overflow:hidden;background:radial-gradient(circle at 78% 50%,rgba(224,189,87,.19),transparent 36%),linear-gradient(120deg,#19150c,#090909 72%)}
+    .welcome h1{font-size:clamp(2rem,5vw,3rem);max-width:620px}.welcome .muted{max-width:560px}
+    .welcome:after{content:"";position:absolute;right:4%;bottom:-18px;width:250px;height:285px;background:url("./assets/embaixadora.webp") center bottom/contain no-repeat;filter:drop-shadow(0 8px 25px rgba(224,189,87,.18));pointer-events:none}
+    .eyebrow{color:#e0bd57}.notice{border-color:#7c6227;background:linear-gradient(110deg,rgba(47,36,13,.92),rgba(19,17,12,.94));color:#f4df9e}
+    nav{gap:10px}nav button{background:#11100c;border-color:#4b3c1d;color:#c9c1ae;padding:13px;border-radius:13px}
+    nav button[aria-selected="true"]{background:linear-gradient(120deg,#3b2c0d,#17130b);border-color:#e0bd57;color:#f2d57a;box-shadow:0 0 22px rgba(224,189,87,.12)}
+    .panel{background:linear-gradient(145deg,#1a160e,#0d0c09);border-color:#59451e;box-shadow:0 20px 55px rgba(0,0,0,.28)}
+    .card{background:linear-gradient(145deg,#1a170f,#100f0b);border-color:#4b3c1d}
+    .app-soon{border-color:#71591f;background:linear-gradient(105deg,rgba(51,39,14,.86),rgba(20,17,10,.94))}
+    .app-soon strong{color:#f2d57a}.app-icon{background:linear-gradient(145deg,#f8df8a,#c69a2c);color:#171208}
+    .value{color:#f6e6b4}.positive{color:#e0bd57}a{color:#e0bd57}
+    @media(max-width:520px){.welcome{padding:22px 20px;min-height:280px}.welcome:after{right:-16px;width:175px;height:205px;opacity:.62}.welcome h1,.welcome .muted{max-width:70%}}
   </style>
 </head>
 <body>
