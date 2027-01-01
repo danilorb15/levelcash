@@ -45,6 +45,38 @@
     .app-soon strong{color:#f2d57a}.app-icon{background:linear-gradient(145deg,#f8df8a,#c69a2c);color:#171208}
     .value{color:#f6e6b4}.positive{color:#e0bd57}a{color:#e0bd57}
     @media(max-width:520px){.welcome{padding:22px 20px;min-height:280px}.welcome:after{right:-16px;width:175px;height:205px;opacity:.62}.welcome h1,.welcome .muted{max-width:70%}}
+  
+    /* LevelCash premium black, gold and white dashboard */
+    :root{color-scheme:dark;--bg:#080808;--panel:#121212;--text:#fff;--muted:#c7c2b7;--accent:#e3c15e;--gold:#e3c15e;--line:#51421f}
+    body{background:radial-gradient(ellipse at 80% 0,rgba(210,170,65,.13),transparent 38%),#080808!important;color:#fff!important}
+    header{background:rgba(13,13,13,.96)!important;border:1px solid #57451d!important;box-shadow:0 12px 35px rgba(0,0,0,.32)}
+    .brand,.brand span{color:#e3c15e!important}.brand-cash{color:#fff!important}.brand-crown{color:#e3c15e!important}
+    .logout{background:#111!important;border:1px solid #51421f!important;color:#fff!important}
+    .refresh{background:linear-gradient(135deg,#f0d47b,#c59a36)!important;border:1px solid #e3c15e!important;color:#17130a!important}
+    .welcome{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:310px;padding:30px 34px;margin:22px 0;border:1px solid #715a25!important;border-radius:24px;overflow:hidden;background:radial-gradient(circle at 76% 50%,rgba(222,185,82,.19),transparent 37%),linear-gradient(115deg,#17140d,#090909 72%)!important}
+    .welcome-copy{position:relative;z-index:2;max-width:62%}
+    .welcome h1{color:#fff!important;font-size:clamp(2rem,5vw,3rem);max-width:590px}
+    .welcome .muted{color:#d2cbbd!important;max-width:510px}
+    .welcome-ambassador{position:absolute;z-index:1;right:2%;bottom:-4px;height:108%;width:39%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 28px rgba(224,189,87,.2))}
+    .eyebrow{color:#e3c15e!important}
+    .notice{background:linear-gradient(110deg,#17140d,#211a0d)!important;border:1px solid #6b5420!important;color:#f2e4b9!important}
+    nav button{background:#111!important;border:1px solid #4b3d20!important;color:#e4dfd3!important}
+    nav button[aria-selected="true"]{background:linear-gradient(120deg,#3b2c0d,#17130b)!important;border-color:#e3c15e!important;color:#f3d982!important;box-shadow:0 0 22px rgba(224,189,87,.12)}
+    .panel{background:linear-gradient(145deg,#171717,#0d0d0d)!important;border:1px solid #51421f!important;color:#fff!important;box-shadow:0 20px 55px rgba(0,0,0,.38)!important}
+    .card{background:linear-gradient(145deg,#1b1a17,#101010)!important;border:1px solid #51421f!important;color:#fff!important}
+    .card p,.muted,.subtle{color:#c7c2b7!important}
+    .value{color:#f4e5b6!important}.positive{color:#e3c15e!important}.negative{color:#ffb4bd!important}
+    .pill{border-color:#80672c!important;color:#f0d783!important;background:#211b0e!important}
+    .profile-row{border-color:#51421f!important}
+    th{color:#e3c15e!important}td,th{border-bottom-color:#51421f!important}
+    .app-soon{background:linear-gradient(105deg,#1b170e,#111)!important;border:1px solid #715a25!important}
+    .app-soon strong{color:#f0d783!important}.app-icon{background:linear-gradient(145deg,#f8df8a,#c69a2c)!important;color:#171208!important}
+    .soon-tag{border-color:#e3c15e!important;color:#f0d783!important}
+    a{color:#e3c15e!important}footer{color:#aaa397!important}
+    .message{background:#351b25!important;color:#ffc4cc!important}
+    @media(max-width:650px){.welcome{min-height:330px;padding:24px 20px;align-items:flex-start}.welcome-copy{max-width:68%;z-index:2}.welcome-ambassador{height:83%;width:53%;right:-3%;bottom:0}.welcome h1{font-size:2rem}.welcome .muted{font-size:.92rem}}
+    @media(max-width:390px){.welcome-copy{max-width:70%}.welcome-ambassador{width:55%;right:-6%}.welcome h1{font-size:1.7rem}}
+
   </style>
 </head>
 <body>
@@ -54,9 +86,12 @@
     <div class="header-actions"><button class="refresh" id="refreshButton" type="button">Atualizar</button><button class="logout" id="logoutButton" type="button">Sair</button></div>
   </header>
   <section class="welcome">
-    <div class="eyebrow">Sua área de recompensas</div>
-    <h1 id="welcomeTitle">Bem-vindo ao LevelCash</h1>
-    <p class="muted">Acompanhe sua conta, missões e recompensas.</p>
+    <div class="welcome-copy">
+      <div class="eyebrow">Sua área de recompensas</div>
+      <h1 id="welcomeTitle">Bem-vindo ao LevelCash</h1>
+      <p class="muted">Acompanhe sua conta, missões e recompensas.</p>
+    </div>
+    <img class="welcome-ambassador" src="./assets/embaixadora.webp" alt="Embaixadora do LevelCash">
   </section>
   <div class="notice"><strong>Bem-vindo ao LevelCash!</strong> Explore as campanhas disponíveis na Parede de Ofertas. A participação depende das regras e da elegibilidade de cada parceiro; recompensas passam por validação antes de serem confirmadas. Saques serão liberados quando os requisitos operacionais estiverem concluídos.</div>
   <nav aria-label="Account sections">
