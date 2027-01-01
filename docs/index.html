@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="LevelCash is an early-access rewards platform. Account registration is open; partner offers are being prepared.">
-  <meta name="theme-color" content="#101827">
+  <meta name="theme-color" content="#080808">
   <meta name="offerwall-verification" content="ow-8a1fe709291efd602f92">
   <title>LevelCash — Rewards. Progress. Opportunities.</title>
   <style>
-    :root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--text:#f4f7fb;--muted:#aab7c9;--accent:#67e0b1}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#1b3550 0,var(--bg) 58%);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    :root{color-scheme:dark;--bg:#080808;--panel:#141414;--text:#f7f7f7;--muted:#b8b8b8;--accent:#d4af37;--gold:#d4af37}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#292318 0,var(--bg) 58%);color:var(--text);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
     main{width:min(920px,calc(100% - 36px));margin:0 auto;padding:72px 0 44px}
-    header{text-align:center;margin-bottom:76px}.brand{font-size:clamp(2.6rem,8vw,4.5rem);font-weight:800;letter-spacing:-.06em;margin:0}.tag{color:var(--accent);font-weight:650;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
-    .status{display:inline-block;border:1px solid #426b69;color:var(--accent);border-radius:999px;padding:5px 13px;font-size:.82rem;margin-top:18px}
+    header{text-align:center;margin-bottom:76px}.brand{font-size:clamp(2.6rem,8vw,4.5rem);font-weight:800;letter-spacing:-.06em;margin:0}.brand .level{color:var(--gold)}.brand .cash{color:#fff}.brand .crown{display:inline-block;color:var(--gold);font-size:.48em;vertical-align:top;margin-right:9px;transform:translateY(-.12em)}.tag{color:var(--accent);font-weight:650;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+    .status{display:inline-block;border:1px solid #796323;color:var(--accent);border-radius:999px;padding:5px 13px;font-size:.82rem;margin-top:18px}
     h2{font-size:1.35rem;margin:0 0 12px}p{color:var(--muted);margin:0 0 18px}.hero{text-align:center;max-width:720px;margin:0 auto 58px}.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.12;letter-spacing:-.04em;margin:0 0 18px}
-    .panel{background:linear-gradient(145deg,#15243a,#101a2a);border:1px solid #26384d;border-radius:22px;padding:28px;margin:18px 0}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.item{background:#0e1929;border:1px solid #26384d;border-radius:14px;padding:16px;color:#e5edf7}.item strong{display:block;margin-bottom:5px}.item span{color:var(--muted);font-size:.92rem}
+    .panel{background:linear-gradient(145deg,#191919,#101010);border:1px solid #3b3320;border-radius:22px;padding:28px;margin:18px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.item{background:#101010;border:1px solid #393327;border-radius:14px;padding:16px;color:#e5edf7}.item strong{display:block;margin-bottom:5px}.item span{color:var(--muted);font-size:.92rem}
     .screenshots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
-    .screen{margin:0;background:#0b1524;border:1px solid #2a3c52;border-radius:16px;padding:12px;text-align:center;overflow:hidden}
-    .screen-link{display:block;cursor:zoom-in}.screen img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;object-position:top center;border-radius:9px;background:#101827}
+    .screen{margin:0;background:#0d0d0d;border:1px solid #393327;border-radius:16px;padding:12px;text-align:center;overflow:hidden}
+    .screen-link{display:block;cursor:zoom-in}.screen img{display:block;width:100%;height:auto;max-height:620px;object-fit:contain;object-position:top center;border-radius:9px;background:#101010}
     .screen figcaption{color:#e5edf7;font-weight:650;padding:10px 4px 2px}
     a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}footer{text-align:center;color:#8292a8;font-size:.85rem;padding-top:32px}
     @media(max-width:560px){main{padding-top:42px}.panel{padding:20px}.screenshots{gap:10px}.screen{padding:7px}.screen figcaption{font-size:.88rem}}
@@ -28,10 +28,10 @@
   <main>
     <header>
       <p class="tag">A new rewards experience</p>
-      <p class="brand">LevelCash</p>
+      <p class="brand"><span class="crown" aria-hidden="true">♛</span><span class="level">Level</span><span class="cash">Cash</span></p>
       <p>Rewards. Progress. Opportunities.</p>
       <span class="status">Early access · Account registration open</span>
-      <p style="margin-top:24px"><a href="./access.html" style="display:inline-block;background:#67e0b1;color:#082017;padding:12px 22px;border-radius:10px;font-weight:700">Create account / Sign in</a></p>
+      <p style="margin-top:24px"><a href="./access.html" style="display:inline-block;background:#d4af37;color:#111;padding:12px 22px;border-radius:10px;font-weight:700">Create account / Sign in</a></p>
     </header>
     <section class="hero">
       <h1>Earn rewards for the things you do.</h1>
@@ -82,7 +82,7 @@
       </div>
       <p style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px">
         <a href="./access.html" style="display:inline-block;background:#67e0b1;color:#082017;padding:11px 18px;border-radius:10px;font-weight:700">Open web demo / account</a>
-        <a href="https://github.com/danilorb15/levelcash" style="display:inline-block;border:1px solid #426b69;padding:11px 18px;border-radius:10px;font-weight:700">View project on GitHub</a>
+        <a href="https://github.com/danilorb15/levelcash" style="display:inline-block;border:1px solid #796323;padding:11px 18px;border-radius:10px;font-weight:700">View project on GitHub</a>
       </p>
       <p style="font-size:.88rem">The Android app is not yet publicly downloadable. Screenshots are for demonstration only; displayed balances and activity are not real payouts.</p>
     </section>
