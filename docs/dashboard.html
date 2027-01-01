@@ -53,11 +53,12 @@
     .brand,.brand span{color:#e3c15e!important}.brand-cash{color:#fff!important}.brand-crown{color:#e3c15e!important}
     .logout{background:#111!important;border:1px solid #51421f!important;color:#fff!important}
     .refresh{background:linear-gradient(135deg,#f0d47b,#c59a36)!important;border:1px solid #e3c15e!important;color:#17130a!important}
-    .welcome{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:310px;padding:30px 34px;margin:22px 0;border:1px solid #715a25!important;border-radius:24px;overflow:hidden;background:radial-gradient(circle at 76% 50%,rgba(222,185,82,.19),transparent 37%),linear-gradient(115deg,#17140d,#090909 72%)!important}
-    .welcome-copy{position:relative;z-index:2;max-width:62%}
+    .welcome{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:310px;padding:24px 34px;margin:22px 0;border:1px solid #715a25!important;border-radius:24px;overflow:hidden;background:radial-gradient(circle at 82% 50%,rgba(222,185,82,.19),transparent 37%),linear-gradient(115deg,#17140d,#090909 72%)!important}
+    .welcome:after{display:none!important}
+    .welcome-copy{position:relative;z-index:2;flex:1 1 auto;max-width:none;min-width:0}
     .welcome h1{color:#fff!important;font-size:clamp(2rem,5vw,3rem);max-width:590px}
     .welcome .muted{color:#d2cbbd!important;max-width:510px}
-    .welcome-ambassador{position:absolute;z-index:1;right:2%;bottom:-4px;height:108%;width:39%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 28px rgba(224,189,87,.2))}
+    .welcome-ambassador{position:relative;z-index:1;display:block;flex:0 0 230px;width:230px;height:260px;max-width:38%;object-fit:contain;object-position:center bottom;align-self:flex-end;margin-top:auto;filter:drop-shadow(0 8px 28px rgba(224,189,87,.2))}
     .eyebrow{color:#e3c15e!important}
     .notice{background:linear-gradient(110deg,#17140d,#211a0d)!important;border:1px solid #6b5420!important;color:#f2e4b9!important}
     nav button{background:#111!important;border:1px solid #4b3d20!important;color:#e4dfd3!important}
@@ -74,8 +75,8 @@
     .soon-tag{border-color:#e3c15e!important;color:#f0d783!important}
     a{color:#e3c15e!important}footer{color:#aaa397!important}
     .message{background:#351b25!important;color:#ffc4cc!important}
-    @media(max-width:650px){.welcome{min-height:330px;padding:24px 20px;align-items:flex-start}.welcome-copy{max-width:68%;z-index:2}.welcome-ambassador{height:83%;width:53%;right:-3%;bottom:0}.welcome h1{font-size:2rem}.welcome .muted{font-size:.92rem}}
-    @media(max-width:390px){.welcome-copy{max-width:70%}.welcome-ambassador{width:55%;right:-6%}.welcome h1{font-size:1.7rem}}
+    @media(max-width:650px){.welcome{min-height:260px;padding:20px 16px;gap:8px;align-items:center}.welcome-copy{max-width:none;flex:1 1 auto;z-index:2}.welcome-ambassador{flex:0 1 42%;width:42%;max-width:42%;height:210px;margin:0;align-self:flex-end}.welcome h1{font-size:2rem}.welcome .muted{font-size:.92rem}}
+    @media(max-width:390px){.welcome{gap:4px;padding:18px 12px}.welcome-ambassador{flex-basis:39%;width:39%;max-width:39%;height:175px}.welcome h1{font-size:1.7rem}}
 
   </style>
 </head>
