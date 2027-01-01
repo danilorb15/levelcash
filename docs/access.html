@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -40,24 +40,24 @@
 <main>
   <div class="top"><a class="brand" href="./"><span style="color:#d7b34b">Level</span><span style="color:#fff">Cash</span></a></div>
   <div class="auth-shell">
-  <aside class="auth-visual"><div class="auth-copy"><p class="tag">LEVELCASH · ACESSO EXCLUSIVO</p><h2>Seu próximo nível começa agora.</h2><p>Entre para acompanhar suas missões, sua carteira e suas conquistas.</p></div><img src="./assets/embaixadora.webp" alt="Embaixadora LevelCash"></aside>
+  <aside class="auth-visual"><div class="auth-copy"><p class="tag">LEVELCASH · EXCLUSIVE ACCESS</p><h2>Your next level starts now.</h2><p>Sign in to track your missions, wallet and achievements.</p></div><img src="/assets/embaixadora.webp" alt="Embaixadora LevelCash"></aside>
   <section class="panel">
-    <h1 id="heading">Criar sua conta</h1>
+    <h1 id="heading">Create your account</h1>
     <p class="muted">Create an account or sign in to access LevelCash early access.</p>
     <div class="tabs">
-      <button id="signupTab" type="button" aria-pressed="true">Criar conta</button>
-      <button id="loginTab" type="button" aria-pressed="false">Entrar</button>
+      <button id="signupTab" type="button" aria-pressed="true">Sign up</button>
+      <button id="loginTab" type="button" aria-pressed="false">Sign in</button>
     </div>
     <form id="authForm">
       <div id="nameWrap">
         <label for="fullName">Name</label>
-        <input id="fullName" name="fullName" autocomplete="name" maxlength="80" placeholder="Seu nome">
+        <input id="fullName" name="fullName" autocomplete="name" maxlength="80" placeholder="Your name">
       </div>
-      <label for="email">E-mail</label>
+      <label for="email">Email address</label>
       <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
-      <label for="password">Senha</label>
+      <label for="password">Password</label>
       <input id="password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="72" placeholder="12+ characters, upper/lowercase, number and symbol">
-      <p id="forgotWrap" class="small" hidden><a href="#" id="forgotPassword">Esqueceu sua senha?</a></p>
+      <p id="forgotWrap" class="small" hidden><a href="#" id="forgotPassword">Forgot your password?</a></p>
       <div id="turnstileWrap"><div id="turnstileWidget"></div></div>
       <button class="primary" id="submitButton" type="submit">Create account</button>
     </form>
@@ -65,7 +65,7 @@
     <p class="small">Partner offers and withdrawals are not active yet. Creating an account does not guarantee rewards or withdrawals. By continuing, you agree to our <a href="./terms.html">Terms</a> and <a href="./privacy.html">Privacy Policy</a>.</p>
   </section>
   </div>
-  <a class="back" href="./">← Voltar ao LevelCash</a>
+  <a class="back" href="./">← Back to LevelCash</a>
 </main>
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm";
