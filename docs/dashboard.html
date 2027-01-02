@@ -199,23 +199,11 @@
         <div class="card"><strong>Recorded transactions</strong><div class="value">${account.errors.transactions ? "Unavailable" : account.transactions.length}</div><p>Most recent records shown in Wallet.</p></div>
       </div>
       <h2 style="margin-top:26px">Recent activity</h2>${transactionRows()}`,
-    missions: () => {
-      const wallUrl = `https://offerwall.gg/wall/2d84c88f71c33d854a99b8f0fdab00be?userId=${encodeURIComponent(currentUser.id)}`;
-      return `
-        <h2>Missões e ofertas</h2>
-        <p class="muted">Confira as atividades disponíveis para sua conta.</p>
-        <div class="card" style="padding:0;overflow:hidden">
-          <iframe
-            src="${wallUrl}"
-            style="display:block;width:100%;height:800px;border:0;background:transparent"
-            title="LevelCash — Offerwall"
-            loading="lazy"
-            referrerpolicy="strict-origin-when-cross-origin">
-          </iframe>
-        </div>
-        <p class="muted" style="margin-top:12px">If the activities do not load here, <a href="${wallUrl}" target="_blank" rel="noopener noreferrer">open the offer wall in a new tab</a>.</p>
-      `;
-    },
+    missions: () => `
+      <h2>Missões e ofertas</h2>
+      <p class="muted">Preparando um acesso seguro à parede de ofertas…</p>
+      <div class="card" id="offerwallContainer"><p class="muted">Gerando link seguro…</p></div>
+    `,
     wallet: () => `
       <h2>Carteira</h2><p class="muted">Saldos e registros vinculados à sua conta.</p>
       <div class="cards">
@@ -235,12 +223,54 @@
       <p class="subtle">Profile editing is not available in this preview.</p>`
   };
 
+  async function loadSignedOfferwall() {
+    const container = document.getElementById("offerwallContainer");
+    if (!container || !currentUser) return;
+    try {
+      const { data, error } = await supabase.functions.invoke("offerwall-wall-url", { body: {} });
+      if (currentTab !== "missions") return;
+      if (error || !data?.url) throw new Error("signed_link_unavailable");
+      const signedUrl = new URL(data.url);
+      if (
+        signedUrl.protocol !== "https:" ||
+        signedUrl.hostname !== "offerwall.gg" ||
+        signedUrl.pathname !== "/wall/2d84c88f71c33d854a99b8f0fdab00be" ||
+        !signedUrl.searchParams.get("signature") ||
+        signedUrl.searchParams.get("userId") !== currentUser.id
+      ) throw new Error("invalid_signed_link");
+
+      container.innerHTML = "";
+      const frame = document.createElement("iframe");
+      frame.src = signedUrl.toString();
+      frame.title = "LevelCash — Offerwall";
+      frame.loading = "lazy";
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.style.cssText = "display:block;width:100%;height:800px;border:0;background:transparent";
+      container.appendChild(frame);
+
+      const fallback = document.createElement("p");
+      fallback.className = "muted";
+      fallback.style.margin = "12px 0 0";
+      const link = document.createElement("a");
+      link.href = signedUrl.toString();
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "abrir a parede de ofertas em uma nova aba";
+      fallback.append("Se as atividades não carregarem aqui, ", link, ".");
+      container.parentElement.appendChild(fallback);
+    } catch (_error) {
+      if (currentTab !== "missions") return;
+      container.innerHTML = '<p class="negative">Não foi possível gerar um link seguro para as ofertas. Atualize a página ou tente novamente. O acesso sem assinatura foi bloqueado por segurança.</p>';
+    }
+  }
+
   function showTab(tab) {
     currentTab = sections[tab] ? tab : "home";
     content.innerHTML = (sections[currentTab] || sections.home)();
     document.querySelectorAll("[data-tab]").forEach((button) => {
       button.setAttribute("aria-selected", String(button.dataset.tab === currentTab));
     });
+    if (currentTab === "missions") loadSignedOfferwall();
   }
   document.querySelectorAll("[data-tab]").forEach((button) => {
     button.addEventListener("click", () => showTab(button.dataset.tab));
