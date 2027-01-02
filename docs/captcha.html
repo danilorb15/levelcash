@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verificação - LevelCash</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #080808;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    main { padding: 24px; }
+    h2 { color: #d4af37; }
+    #widget { margin: 28px auto; }
+    #message { color: #d4af37; }
+  </style>
+</head>
+<body>
+  <main>
+    <h2>LevelCash</h2>
+    <p>Confirme que você não é um robô.</p>
+    <div id="widget"></div>
+    <p id="message">Carregando verificação...</p>
+  </main>
+
+  <script>
+    let widgetId = null;
+
+    function sendToApp(type, value) {
+      if (window.Captcha && window.Captcha.postMessage) {
+        window.Captcha.postMessage(JSON.stringify({
+          type: type,
+          value: value || ''
+        }));
+      }
+    }
+
+    window.addEventListener('load', function () {
+      const waitForTurnstile = setInterval(function () {
+        if (window.turnstile) {
+          clearInterval(waitForTurnstile);
+
+          widgetId = turnstile.render('#widget', {
+            sitekey: '0x4AAAAAAHJjSQRdPHmNXYxg',
+            theme: 'dark',
+            callback: function (token) {
+              document.getElementById('message').textContent =
+                'Verificação concluída!';
+              sendToApp('success', token);
+            },
+            'expired-callback': function () {
+              document.getElementById('message').textContent =
+                'Verificação expirada. Tente novamente.';
+              sendToApp('expired', '');
+            },
+            'error-callback': function (error) {
+              document.getElementById('message').textContent =
+                'Erro na verificação. Tente novamente.';
+              sendToApp('error', String(error));
+            }
+          });
+        }
+      }, 200);
+    });
+  </script>
+</body>
+</html>
